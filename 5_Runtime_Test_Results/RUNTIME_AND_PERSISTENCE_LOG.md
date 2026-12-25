@@ -1,0 +1,63 @@
+# +1 Arm Strength — Runtime Test Results & Live Persistence Log (Phases 5A–6A)
+
+All results below are **actual executed tests** (never simulated or assumed unless explicitly labelled as economy simulation).
+
+## 1. Live Isolated DataStore Persistence Test (`ArmStrength_PersistenceTest_Isolated_v1`)
+**Status:** 7/7 **PASS** (Studio Access to API Services ENABLED; 0 production records touched; 0 console errors)
+
+```text
+[PASS] 1. Schema v4 UpdateAsync save + lease (Session A) (P5D_e8e270e0-7a22-4b)
+[PASS] 2. Uncached read-back (Schema v4, TotalWins, Rebirths, Mult, W2, Upgrades, Equip, Tempering, AutoTrain) (TW=265 W=65 R=1 Mult=1.65 G=7 M=6 Eq=2 Tmp=3 Auto=true W2=true)
+[PASS] 3. Session locking blocks competing Session B (TokenA active lease enforced)
+[PASS] 4. Session release clears lease & commits post-Rebirth state (Lease=nil, R=2, Tmp=3, Eq=0)
+[PASS] 5. Cross-session reconnect persistence (Session B loads R=2, 2.7225x, Tmp=3, Eq=0, W2 & AutoTrain intact) (R=2 Mult=2.7225 Eq=0 Tmp=3 TW=265 W2=true)
+[PASS] 6. Live DataStore Schema v3 -> v4 migration round-trip (Schema=4 TW=160 R=1 Eq=0 Tmp=0)
+[PASS] 7. Cleanup isolated test keys & verify nil read-back (keys=P5D_e8e270e0-7a22-4b,P5D_V3_d00bb487-66a postClean=NIL)
+```
+
+## 2. Phase 5D Live Economy, Equipment, Forge Tempering & Rebirth Tests (Play Mode)
+```text
+[PASS] Schema v1/v3->v4 migration & max-level clamping (G=10 M=10 Eq=3 Tmp=5)
+[PASS] W2 upgrades blocked before World 2 unlock (zero Cash deducted) (Unlock Volcanic Foundry first!)
+[PASS] Forged Gloves Lv6 purchased & insufficient-Cash M6 rejected atomically (G=6 M=5 Cash=100 err=Need $95.0K Cash!)
+[PASS] All 3 W2 Equipment stations manual math (Db=+234 exp 234, Bar=+273 exp 273, Core=+338 exp 338)
+[PASS] Auto-Train 0.75s cadence on W2_CorePressMachine (0.70s CD): ok1=true ok2=true gained=+676 (2x338)
+[PASS] Forge Tempering Lv2 boosts wall damage (+16%) & Cash (+10%) (Tmp=2 Dmg(2502->2902) Cash25->28)
+[PASS] Rebirth resets temp upgrades (G/M/W2Equip) & preserves permanent ForgeTempering (R=1 G=0 M=0 Eq=0 Tmp=2 W=10 TW=210)
+```
+
+## 3. Phase 5C Reward Consistency & ChallengeService Security Tests (Play Mode)
+```text
+[PASS] ChallengeService forbids BreakableWall handler registration (WallService is sole authority)
+[PASS] ChallengeService rejects Wall_1 attempt & reward (BreakableWall challenges are handled exclusively by WallService.)
+[PASS] AddStat('Wins', 25) increments Wins & TotalWins exactly once (Wins 0->25, TotalWins 0->25)
+[PASS] ChallengeService prevents duplicate reward payout (1st=true 2nd=false Cash+600 Wins+12 TW+12)
+[PASS] Future Dumbbell registers cleanly (Req 25 STR, +2 STR, 0.55s CD) (low=false pass=true cd=false STR=27)
+[PASS] WallService sole wall break awards +$25, +1 Win, +1 TotalWins once (Cash+25 Wins+1 TW+1)
+```
+
+## 4. Phase 6A Live UI & Remote Integration Tests (Play Mode)
+```text
+[PASS] ArmStrengthHUD mounted (ArmStrengthHUD)
+[PASS] All 5 core UI containers present (Evo, StatsStack, Upgrades, WorldTravel, Rebirth)
+[PASS] Upgrades has all 4 tabs (Core, World 2, Equipment, Tempering) (4 tab pages)
+[PASS] World Travel shows Lifetime TotalWins separately (Lifetime TotalWins: 0)
+[PASS] HUD stays within viewport bounds (VP=1623x812 EvoEnd=1055,106 StackEnd=229,611)
+[PASS] RequestWorldTravel:FireServer(2) while locked -> ToastBanner: "Need 150 Lifetime TotalWins for Volcanic Foundry!"
+[PASS] PurchaseUpgrade:FireServer("World2Equip") while locked -> ToastBanner: "Unlock Volcanic Foundry first!"
+```
+
+## 5. Studio Console Output (Live Play Mode)
+```text
+[+1 Arm Strength] Server initialized successfully (Phase 5D Economy Expansion).
+```
+*(0 errors, 0 warnings)*
+
+## 6. Economy Simulation Output (Simulated via `phase5d_stress_sim.py` — Clearly Labelled as Simulation)
+```text
+=== FORGE TEMPERING STRESS TEST (60m Multi-Rebirth R1-R8) ===
+Temper Lv0 (+ 0% dmg, + 0% cash) | R=8 | Earned=$ 5,368,560 Rem=$  472,200 | STR=72,827,315 | R1=2.4m .. R8=38.1m
+Temper Lv2 (+16% dmg, +10% cash) | R=8 | Earned=$ 5,979,510 Rem=$  751,980 | STR=77,827,371 | R1=2.4m .. R8=37.8m
+Temper Lv3 (+24% dmg, +15% cash) | R=8 | Earned=$ 6,262,835 Rem=$  877,439 | STR=80,799,569 | R1=2.3m .. R8=37.5m
+Temper Lv5 (+40% dmg, +25% cash) | R=8 | Earned=$ 6,858,628 Rem=$  271,077 | STR=87,558,888 | R1=2.1m .. R8=37.1m
+```
