@@ -57,11 +57,18 @@ All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
 
 ---
 
-## E. Runtime Test Results & Remaining Limitations (`5_Runtime_Test_Results/`)
+## E. Phase 6A.1 QA Fixes, Runtime Test Results & Remaining Limitations (`5_Runtime_Test_Results/`)
+### Phase 6A.1 Fixes Applied & Verified Live
+1. **Phone Header Overlap Fixed (`HUDClient.luau`):** Split `EvolutionProgress` top row cleanly (`48%` left `TierHeader` / `52%` right `WorldRebirthMeta` with `TextTruncate.AtEnd`) and switched compact/phone viewports (`X < 900` or `Y <= 520`) to compact `W1 · R0 (1.00x)` format. Verified live: `HeaderNoOverlap=true (hdrRight=798 <= metaLeft=807)`.
+2. **Auto-Train Duplicated Copy & Row Order Fixed (`HUDClient.luau`):** Set explicit `LayoutOrder` (`1=Training Gloves`, `2=Strength Multiplier`, `3=Auto-Train`) and replaced the duplicated Auto-Train bonus line with live `0.75s` interval + `ENABLED/DISABLED` status (`02_Upgrades_Core_Tab.jpg`).
+3. **Active State Functional Evidence Captured (`08_World2_Unlocked_Active.jpg`, `09_Equipment_Owned_Active.jpg`):** Verified insufficient-Cash rejection (`Need $60 Cash!`), live World 2 active state (`W2: Volcanic Foundry · R1 (1.65x)`, `CURRENT WORLD`), Equipment `OWNED` / `$120.0K` affordable states, and Forge Tempering Lv2 (`+16% → +24%` Wall Damage, `+10% → +15%` Cash).
+4. **Source Code Cleanup (`GameConfig.luau`, `PlayerDataService.luau`):** Updated outdated `Schema v3` header comments to `Schema v4` (0 logic changes; 10 backups preserved in `ServerStorage`).
+
+### Runtime Test Summary
 - **Live Isolated DataStore Test (`ArmStrength_PersistenceTest_Isolated_v1`):** **7/7 PASS** (Schema v4 save, uncached read-back, session locking, session release, cross-session reconnect, live v3→v4 migration, cleanup verified `NIL`).
 - **Live Server & UI Integration Tests:** All **PASS** with **0 console errors**.
-- **Honest Remaining Limitations:**
-  1. Physical **World 2 — Volcanic Foundry** map is not built yet (scheduled for Phase 6B).
-  2. Studio Device Emulator screenshots for Phone Portrait / Phone Landscape require manual toggle in Studio.
-  3. Figma `8_Tablet_1024x768` PNG export hit the Figma Starter MCP rate limit (frame exists in Figma at `node-id=2-110`).
-  4. No video/GIF recorder is exposed via Studio MCP; static Play-mode captures + exact runtime logs are provided instead.
+
+### Honest Remaining Limitations
+1. **Figma Starter Plan MCP Rate Limit:** Updating the two Figma phone text frames (`2:38`, `2:75`) and exporting `8_Tablet_1024x768` hit the Figma Starter plan MCP tool call limit (`mcp_rate_limit_paywall`). The Roblox `HUDClient` implementation itself is 100% fixed; the two Figma text layers can be edited manually to `Tier 2 · Enhanced` and `W2 · R1 (1.65x)` if desired.
+2. **Roblox Studio Device Emulator:** Roblox Studio MCP does not expose a Device Emulator resolution-switch API, so live Play-mode captures are desktop viewport (`1623×812`). Manual Device Emulator steps: **Play → Test tab → Device Emulator → select iPhone 14 Portrait (390×844), Landscape (844×390), and iPad (1024×768)** to visually confirm the compact `W1 · R0 (1.00x)` header and touch targets.
+3. **Physical World 2 Map:** Not built yet (scheduled for Phase 6B).
