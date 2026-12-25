@@ -94,9 +94,12 @@ evoContainer.Position = UDim2.new(0.5, 0, 0, 8)
 evoContainer.Active = false
 K.new("UIPadding", evoContainer, { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) })
 
-local evoHeader = K.text(evoContainer, "TierHeader", "Tier 1 · Beginner", 0, 0, 240, 22, 17)
-local worldRebMeta = K.text(evoContainer, "WorldRebirthMeta", "W1: Meadow Plaza · R0", 0, 0, 0, 22, 14, {
-	Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = K.rgb("FFE256"),
+local evoHeader = K.text(evoContainer, "TierHeader", "Tier 1 · Beginner", 0, 0, 0, 22, 16, {
+	Size = UDim2.new(0.48, -4, 0, 22), TextTruncate = Enum.TextTruncate.AtEnd,
+})
+local worldRebMeta = K.text(evoContainer, "WorldRebirthMeta", "W1 · R0 (1.00x)", 0, 0, 0, 22, 14, {
+	Position = UDim2.new(0.48, 4, 0, 0), Size = UDim2.new(0.52, -4, 0, 22),
+	TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = K.rgb("FFE256"), TextTruncate = Enum.TextTruncate.AtEnd,
 })
 
 local barBg = K.frame(evoContainer, "BarBg", 0, 26, 0, 24, K.rgb("161228"), { Size = UDim2.new(1, 0, 0, 24) })
@@ -273,7 +276,7 @@ local tabPages: { Frame } = {}
 
 local function makeTabPage(name: string): Frame
 	local pg = K.frame(winPanel, name, 14, 72, 680, 348, K.WHITE, { BackgroundTransparency = 1, Visible = false, ZIndex = 27 })
-	K.new("UIListLayout", pg, { Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center })
+	K.new("UIListLayout", pg, { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center })
 	return pg
 end
 
@@ -348,7 +351,10 @@ end
 -- Tab 1: Core Upgrades (World 1 Lv1-5 + AutoTrain)
 local coreGlovesRow = createUpgradeRow(tabPages[1], "Row_CoreGloves", "GLV", "Training Gloves", "Boosts base Strength per punch (Lv1-5).", { "64C8FF", "2B92F5", "1862C8" }, 104, function() PurchaseUpgrade:FireServer("Gloves") end)
 local coreMultRow = createUpgradeRow(tabPages[1], "Row_CoreMult", "x2+", "Strength Multiplier", "Multiplies all training Strength (Lv1-5).", VIOLET, 104, function() PurchaseUpgrade:FireServer("Multiplier") end)
-local coreAutoRow = createUpgradeRow(tabPages[1], "Row_AutoTrain", "AUTO", "Auto-Train", "Auto-trains nearest eligible station.", K.GOLD, 104, function() PurchaseUpgrade:FireServer("AutoTrain") end)
+local coreAutoRow = createUpgradeRow(tabPages[1], "Row_AutoTrain", "AUTO", "Auto-Train", "Automatically trains at the nearest eligible station.", K.GOLD, 104, function() PurchaseUpgrade:FireServer("AutoTrain") end)
+;(tabPages[1]:FindFirstChild("Row_CoreGloves") :: GuiObject).LayoutOrder = 1
+;(tabPages[1]:FindFirstChild("Row_CoreMult") :: GuiObject).LayoutOrder = 2
+;(tabPages[1]:FindFirstChild("Row_AutoTrain") :: GuiObject).LayoutOrder = 3
 
 -- Tab 2: World 2 Upgrades (Forged Gloves Lv6-10 + Foundry Multipliers Lv6-10)
 local w2BannerChip = K.chip(tabPages[2], "W2StatusChip", "WORLD 2 REQUIRED (150 TotalWins)", 0, 0, 680, 34, LAVA, 16, 0)
@@ -736,7 +742,13 @@ local function refreshAll()
 	cashValLbl.Text = "$" .. GameConfig.FormatNumber(cash)
 	winsValLbl.Text = GameConfig.FormatNumber(wins)
 	perPunchSubtitle.Text = "+" .. GameConfig.FormatNumber(perPunch) .. " STR / Punch"
-	worldRebMeta.Text = string.format("W%d: %s · R%d (%.2fx)", wCfg.Id, wCfg.Name, rebs, curMult)
+	local camNow = workspace.CurrentCamera
+	local isCompactHdr = camNow ~= nil and (camNow.ViewportSize.X < 900 or camNow.ViewportSize.Y <= 520)
+	if isCompactHdr then
+		worldRebMeta.Text = string.format("W%d · R%d (%.2fx)", wCfg.Id, rebs, curMult)
+	else
+		worldRebMeta.Text = string.format("W%d: %s · R%d (%.2fx)", wCfg.Id, wCfg.Name, rebs, curMult)
+	end
 
 	local wBtnLbl = worldsBtn:FindFirstChild("Label") :: TextLabel?
 	if wBtnLbl then wBtnLbl.Text = string.format("WORLDS (W%d)", wCfg.Id) end
@@ -821,7 +833,14 @@ local function refreshAll()
 	end
 
 	coreAutoRow.LevelLbl.Text = if autoUnlocked then "OWNED" else "Lv. 0 / 1"
-	coreAutoRow.BonusLbl.Text = if autoUnlocked then "Unlocked! Use AUTO button on HUD" else "Auto-trains nearest eligible station"
+	local cdStr = string.format("%.2fs", GameConfig.Training.AutoTrainInterval)
+	if autoUnlocked then
+		coreAutoRow.BonusLbl.Text = if autoEnabled
+			then string.format("Status: ENABLED (%s interval) · Kept across Rebirths", cdStr)
+			else string.format("Status: DISABLED (%s interval) · Tap AUTO on HUD", cdStr)
+	else
+		coreAutoRow.BonusLbl.Text = string.format("Interval: %s · Permanent unlock (kept across Rebirths)", cdStr)
+	end
 	if autoUnlocked then
 		applyBtnState(coreAutoRow.BuyGrad, coreAutoRow.BuyLabel, "OWNED", "owned")
 	else
