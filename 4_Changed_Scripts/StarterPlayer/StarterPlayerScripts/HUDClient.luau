@@ -1,7 +1,11 @@
 --!strict
--- +1 Arm Strength — Phase 6A Responsive Simulator HUD, Tabbed World 2 Upgrades,
--- Foundry Equipment, Forge Tempering, World Travel & Rebirth UI (ShopUIKit + Figma Phase 6A).
--- All purchases, world travel & rebirths are 100% server-authoritative via existing remotes.
+-- +1 Arm Strength — Phase 6A.2 Responsive Mobile, Tablet & Desktop Simulator UI
+-- Dedicated layout families:
+--   * PhonePortrait  (390x844): Compact header + top 3-stat strip + right mini-dock + Punch above Jump + vertical scrolling menus
+--   * PhoneLandscape (844x390): Compact top header + top-left stat strip + top-right 2x2 action grid + Punch left of Jump + scrolling menus
+--   * Tablet         (1024x768): Dedicated balanced tablet proportions + spacious gameplay center
+--   * Desktop        (1280x720+): Preserved full desktop simulator HUD & 2-column menus
+-- All gameplay actions remain 100% server-authoritative via existing Remotes.
 
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
@@ -30,10 +34,9 @@ local Motion = {
 	Pop = TweenInfo.new(0.20, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 	Bar = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 	BannerIn = TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-	Press = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-	WinOpen = TweenInfo.new(0.26, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-	WinClose = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-	TabSlide = TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	Press = TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	WinOpen = TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+	TabSlide = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 }
 
 local DARK_OWNED = { "1A2430", "141C26", "0E141C" }
@@ -52,9 +55,20 @@ gui.SafeAreaCompatibility = Enum.SafeAreaCompatibility.None
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
+-- Root stage frame: fills 100% of safe area normally; can be sized to exact target WxH during automated QA viewport tests
+local stage = Instance.new("Frame")
+stage.Name = "ResponsiveStage"
+stage.AnchorPoint = Vector2.new(0.5, 0.5)
+stage.Position = UDim2.fromScale(0.5, 0.5)
+stage.Size = UDim2.fromScale(1, 1)
+stage.BackgroundTransparency = 1
+stage.ClipsDescendants = true
+stage.Active = false
+stage.Parent = gui
+
 local rootScale = Instance.new("UIScale")
 rootScale.Name = "FitScale"
-rootScale.Parent = gui
+rootScale.Parent = stage
 
 local function setGradHexes(g: UIGradient, hexes: { string })
 	local kp = {}
@@ -87,50 +101,56 @@ local function playUiSound(soundId: string, vol: number?)
 	end)
 end
 
--- === 1. TOP-CENTER PROGRESSION & EVOLUTION BAR (includes World & Rebirth context) ===
-local evoContainer = K.card(gui, "EvolutionProgress", 0, 8, 468, 94, 16, { "3A4878", "262E52", "1A203C" })
+-- === 1. TOP-CENTER PROGRESSION & EVOLUTION HEADER ===
+local evoContainer = K.card(stage, "EvolutionProgress", 0, 8, 468, 90, 16, { "3A4878", "262E52", "1A203C" })
 evoContainer.AnchorPoint = Vector2.new(0.5, 0)
 evoContainer.Position = UDim2.new(0.5, 0, 0, 8)
 evoContainer.Active = false
-K.new("UIPadding", evoContainer, { PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) })
+K.new("UIPadding", evoContainer, { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) })
 
 local evoHeader = K.text(evoContainer, "TierHeader", "Tier 1 · Beginner", 0, 0, 0, 22, 16, {
-	Size = UDim2.new(0.48, -4, 0, 22), TextTruncate = Enum.TextTruncate.AtEnd,
+	Size = UDim2.new(0.50, -4, 0, 22), TextTruncate = Enum.TextTruncate.AtEnd,
 })
 local worldRebMeta = K.text(evoContainer, "WorldRebirthMeta", "W1 · R0 (1.00x)", 0, 0, 0, 22, 14, {
-	Position = UDim2.new(0.48, 4, 0, 0), Size = UDim2.new(0.52, -4, 0, 22),
+	Position = UDim2.new(0.50, 4, 0, 0), Size = UDim2.new(0.50, -4, 0, 22),
 	TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = K.rgb("FFE256"), TextTruncate = Enum.TextTruncate.AtEnd,
 })
 
-local barBg = K.frame(evoContainer, "BarBg", 0, 26, 0, 24, K.rgb("161228"), { Size = UDim2.new(1, 0, 0, 24) })
-K.corner(barBg, 11)
-K.stroke(barBg, 3)
+local barBg = K.frame(evoContainer, "BarBg", 0, 26, 0, 22, K.rgb("161228"), { Size = UDim2.new(1, 0, 0, 22) })
+K.corner(barBg, 10)
+K.stroke(barBg, 2.5)
 
 local barFill = K.frame(barBg, "Fill", 0, 0, 0, 0, K.WHITE, { Size = UDim2.fromScale(0, 1) })
-K.corner(barFill, 9)
+K.corner(barFill, 8)
 K.grad(barFill, { "C67EFF", "944CF6", "6A2CCE" })
 
-local pctText = K.text(barBg, "PercentText", "0%", 0, 0, 0, 0, 16, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
-local evoSub = K.text(evoContainer, "SubGoal", "Reach 35 Strength for Enhanced!", 0, 54, 0, 20, 15, { Size = UDim2.new(1, 0, 0, 20), TextColor3 = K.rgb("FFE256") })
+local pctText = K.text(barBg, "PercentText", "0%", 0, 0, 0, 0, 15, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4 })
+local evoSub = K.text(evoContainer, "SubGoal", "Reach 35 STR for Enhanced!", 0, 52, 0, 20, 14, {
+	Size = UDim2.new(1, 0, 0, 20), TextColor3 = K.rgb("FFE256"), TextTruncate = Enum.TextTruncate.AtEnd,
+})
 
--- === 2. LEFT-SIDE COMPACT STAT PILLS & ACTION RAIL ===
+-- === 2. DECOUPLED STAT PILLS CONTAINER (Horizontal on Phone, Vertical on Desktop/Tablet) ===
 local statsStack = Instance.new("Frame")
 statsStack.Name = "StatsStack"
-statsStack.AnchorPoint = Vector2.new(0, 0.5)
-statsStack.Position = UDim2.new(0, 14, 0.52, 0)
-statsStack.Size = UDim2.fromOffset(206, 420)
 statsStack.BackgroundTransparency = 1
 statsStack.Active = false
-statsStack.Parent = gui
+statsStack.Parent = stage
 
-local listLayout = Instance.new("UIListLayout")
-listLayout.Padding = UDim.new(0, 8)
-listLayout.SortOrder = Enum.SortOrder.LayoutOrder
-listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
-listLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-listLayout.Parent = statsStack
+local statsLayout = Instance.new("UIListLayout")
+statsLayout.Padding = UDim.new(0, 8)
+statsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+statsLayout.Parent = statsStack
 
-local function createStatPill(name: string, badgeText: string, labelTitle: string, hexes: { string }, order: number)
+type StatPillRef = {
+	Root: Frame,
+	IconBox: Frame,
+	TitleLbl: TextLabel,
+	ValLbl: TextLabel,
+	Pop: UIScale,
+}
+local statPills: { StatPillRef } = {}
+
+local function createStatPill(name: string, badgeText: string, labelTitle: string, hexes: { string }, order: number): StatPillRef
 	local pill = K.card(statsStack, name, 0, 0, 202, 54, 14, hexes)
 	pill.LayoutOrder = order
 	K.gloss(pill, 14, 0.65, 0.44)
@@ -138,43 +158,63 @@ local function createStatPill(name: string, badgeText: string, labelTitle: strin
 
 	local iconBox = K.frame(pill, "IconBox", 8, 8, 38, 38, K.INK, { BackgroundTransparency = 0.35, ZIndex = 2 })
 	K.corner(iconBox, 10)
-	K.text(iconBox, "Badge", badgeText, 0, 0, 0, 0, 16, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
+	K.text(iconBox, "Badge", badgeText, 0, 0, 0, 0, 15, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
 
-	K.text(pill, "Title", labelTitle, 54, 4, 140, 16, 14, { TextColor3 = K.rgb("EEF4FF"), ZIndex = 3 })
-	local valLbl = K.text(pill, "Value", "0", 54, 20, 140, 28, 23, { ZIndex = 3 })
-	return pill, valLbl, popScale
+	local titleLbl = K.text(pill, "Title", labelTitle, 54, 4, 140, 16, 14, { TextColor3 = K.rgb("EEF4FF"), ZIndex = 3 })
+	local valLbl = K.text(pill, "Value", "0", 54, 20, 140, 28, 22, { ZIndex = 3 })
+	local ref = { Root = pill, IconBox = iconBox, TitleLbl = titleLbl, ValLbl = valLbl, Pop = popScale }
+	table.insert(statPills, ref)
+	return ref
 end
 
-local _, strengthValLbl, strengthPop = createStatPill("StrengthPill", "STR", "Strength", { "A866FF", "8042E8", "5C2AB8" }, 1)
-local _, winsValLbl, winsPop = createStatPill("WinsPill", "WIN", "Spendable Wins", { "FFD64E", "F2A820", "CC7C0E" }, 2)
-local _, cashValLbl, cashPop = createStatPill("CashPill", "$", "Cash", { "62E87E", "30C454", "1C943A" }, 3)
+local strPill = createStatPill("StrengthPill", "STR", "Strength", { "A866FF", "8042E8", "5C2AB8" }, 1)
+local winPill = createStatPill("WinsPill", "WIN", "Wins", { "FFD64E", "F2A820", "CC7C0E" }, 2)
+local cashPill = createStatPill("CashPill", "$", "Cash", { "62E87E", "30C454", "1C943A" }, 3)
 
-local upgradesBtn = K.button(statsStack, "UpgradesButton", "UPGRADES", 0, 0, 202, 48, { "62C6FF", "2B92F5", "1862C8" }, 20)
-upgradesBtn.LayoutOrder = 4
-local upgradesDot = K.chip(upgradesBtn, "CanBuyBadge", "!", 174, -6, 26, 26, K.LIME, 16, 8, { r = 13 })
-upgradesDot.Visible = false
+-- === 3. DECOUPLED NAVIGATION / ACTION DOCK (Adapts cleanly per device without touching thumbstick or jump!) ===
+local actionDock = Instance.new("Frame")
+actionDock.Name = "ActionDock"
+actionDock.BackgroundTransparency = 1
+actionDock.Active = false
+actionDock.Parent = stage
 
-local worldsBtn = K.button(statsStack, "WorldsButton", "WORLDS (W1)", 0, 0, 202, 48, EMERALD, 19)
-worldsBtn.LayoutOrder = 5
-local worldsDot = K.chip(worldsBtn, "WorldReadyBadge", "!", 174, -6, 26, 26, K.GOLD, 16, 8, { r = 13 })
-worldsDot.Visible = false
+local actionGrid = Instance.new("UIGridLayout")
+actionGrid.SortOrder = Enum.SortOrder.LayoutOrder
+actionGrid.CellPadding = UDim2.fromOffset(8, 8)
+actionGrid.CellSize = UDim2.fromOffset(202, 48)
+actionGrid.Parent = actionDock
 
-local rebirthBtn = K.button(statsStack, "RebirthButton", "REBIRTH", 0, 0, 202, 48, K.GOLD, 20)
-rebirthBtn.LayoutOrder = 6
-local rebirthDot = K.chip(rebirthBtn, "CanRebirthBadge", "!", 174, -6, 26, 26, K.LIME, 16, 8, { r = 13 })
-rebirthDot.Visible = false
+local upgradesBtn = K.button(actionDock, "UpgradesButton", "UPGRADES", 0, 0, 202, 48, { "62C6FF", "2B92F5", "1862C8" }, 18)
+upgradesBtn.LayoutOrder = 1
+local upgradesDot = K.chip(upgradesBtn, "CanBuyBadge", "!", 0, -6, 24, 24, K.LIME, 15, 8, { r = 12 })
+upgradesDot.AnchorPoint = Vector2.new(1, 0); upgradesDot.Position = UDim2.new(1, 4, 0, -6); upgradesDot.Visible = false
 
-local autoBtn = K.button(statsStack, "AutoTrainButton", "AUTO: LOCKED", 0, 0, 202, 46, K.GREY, 18)
-autoBtn.LayoutOrder = 7
+local worldsBtn = K.button(actionDock, "WorldsButton", "WORLDS (W1)", 0, 0, 202, 48, EMERALD, 17)
+worldsBtn.LayoutOrder = 2
+local worldsDot = K.chip(worldsBtn, "WorldReadyBadge", "!", 0, -6, 24, 24, K.GOLD, 15, 8, { r = 12 })
+worldsDot.AnchorPoint = Vector2.new(1, 0); worldsDot.Position = UDim2.new(1, 4, 0, -6); worldsDot.Visible = false
 
--- === 3. TOAST / NOTIFICATION BANNER ===
-local banner = K.card(gui, "ToastBanner", 0, 110, 448, 46, 14, { "4CC6FF", "2896F0", "1862C8" })
+local rebirthBtn = K.button(actionDock, "RebirthButton", "REBIRTH", 0, 0, 202, 48, K.GOLD, 18)
+rebirthBtn.LayoutOrder = 3
+local rebirthDot = K.chip(rebirthBtn, "CanRebirthBadge", "!", 0, -6, 24, 24, K.LIME, 15, 8, { r = 12 })
+rebirthDot.AnchorPoint = Vector2.new(1, 0); rebirthDot.Position = UDim2.new(1, 4, 0, -6); rebirthDot.Visible = false
+
+local autoBtn = K.button(actionDock, "AutoTrainButton", "AUTO: LOCKED", 0, 0, 202, 46, K.GREY, 16)
+autoBtn.LayoutOrder = 4
+
+local actionButtons = { upgradesBtn, worldsBtn, rebirthBtn, autoBtn }
+
+-- === 4. TOAST / NOTIFICATION BANNER ===
+local banner = K.card(stage, "ToastBanner", 0, 108, 420, 44, 14, { "4CC6FF", "2896F0", "1862C8" })
 banner.AnchorPoint = Vector2.new(0.5, 0)
-banner.Position = UDim2.new(0.5, 0, 0, 110)
+banner.Position = UDim2.new(0.5, 0, 0, 108)
 banner.Visible = false
 banner.Active = false
+banner.ZIndex = 45
 local bannerScale = K.new("UIScale", banner, { Name = "BannerPop" }) :: UIScale
-local bannerLabel = K.text(banner, "BannerText", "", 12, 0, 424, 46, 19, { TextScaled = true, TextXAlignment = Enum.TextXAlignment.Center })
+local bannerLabel = K.text(banner, "BannerText", "", 10, 0, 0, 0, 17, {
+	Size = UDim2.new(1, -20, 1, 0), TextScaled = true, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 46,
+})
 
 local bannerToken = 0
 local function showBanner(msg: string, bgColor: Color3, duration: number)
@@ -195,7 +235,7 @@ local function showBanner(msg: string, bgColor: Color3, duration: number)
 	if GuiService.ReducedMotionEnabled then
 		bannerScale.Scale = 1
 	else
-		bannerScale.Scale = 0.80
+		bannerScale.Scale = 0.82
 		TweenService:Create(bannerScale, Motion.BannerIn, { Scale = 1 }):Play()
 	end
 	task.delay(duration, function()
@@ -205,10 +245,10 @@ local function showBanner(msg: string, bgColor: Color3, duration: number)
 	end)
 end
 
--- === 4. CONTEXTUAL MOBILE PUNCH BUTTON ===
-local punchBtn = K.button(gui, "PunchActionButton", "PUNCH!", 0, 0, 160, 64, K.LIME, 22)
+-- === 5. MOBILE PUNCH ACTION BUTTON (Positioned strictly clear of Roblox Jump button!) ===
+local punchBtn = K.button(stage, "PunchActionButton", "PUNCH!", 0, 0, 124, 54, K.LIME, 20)
 punchBtn.AnchorPoint = Vector2.new(1, 1)
-punchBtn.Position = UDim2.new(1, -20, 1, -24)
+punchBtn.Position = UDim2.new(1, -16, 1, -162) -- above Jump button on Portrait!
 punchBtn.Visible = UserInputService.TouchEnabled
 
 punchBtn.Activated:Connect(function()
@@ -222,60 +262,89 @@ gui:GetAttributeChangedSignal("ActiveTargetLabel"):Connect(function()
 	if txt then
 		txt.Text = if type(lbl) == "string" and #lbl > 0 then lbl else "PUNCH!"
 	end
-	punchBtn.Visible = UserInputService.TouchEnabled
 end)
 
 -- Shared Dim Backdrop
-local dim = K.frame(gui, "Dim", 0, 0, 0, 0, K.rgb("05081A"), {
+local dim = K.frame(stage, "Dim", 0, 0, 0, 0, K.rgb("05081A"), {
 	Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0.35, Visible = false, Active = true, ZIndex = 20,
 })
 
--- === 5. TABBED UPGRADES WINDOW (Core / World 2 / Equipment / Tempering) ===
-local winRoot = K.frame(gui, "Window_Upgrades", 0, 0, 740, 520, K.WHITE, {
+-- Helper: create scrollable panel container inside a window so phone portrait & landscape NEVER clip!
+local function makeScrollBody(parent: Instance, name: string, x: number, y: number, w: number, h: number): ScrollingFrame
+	local sf = Instance.new("ScrollingFrame")
+	sf.Name = name
+	sf.Position = UDim2.fromOffset(x, y)
+	sf.Size = UDim2.new(1, -x * 2, 1, -(y + 14))
+	sf.BackgroundTransparency = 1
+	sf.BorderSizePixel = 0
+	sf.ScrollBarThickness = 6
+	sf.ScrollBarImageColor3 = K.rgb("A8EE24")
+	sf.CanvasSize = UDim2.fromOffset(0, 0)
+	sf.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sf.ScrollingDirection = Enum.ScrollingDirection.Y
+	sf.ZIndex = 27
+	sf.Parent = parent
+	return sf
+end
+
+-- === 6. RESPONSIVE TABBED UPGRADES WINDOW (Core / World 2 / Equipment / Tempering) ===
+local winRoot = K.frame(stage, "Window_Upgrades", 0, 0, 740, 520, K.WHITE, {
 	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 	BackgroundTransparency = 1, Visible = false, ZIndex = 25,
 })
 local winFitScale = K.new("UIScale", winRoot, { Name = "WinFit" }) :: UIScale
-local winBody = K.frame(winRoot, "Body", 0, 0, 740, 520, K.WHITE, {
+local winBody = K.frame(winRoot, "Body", 0, 0, 0, 0, K.WHITE, {
 	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	BackgroundTransparency = 1, ZIndex = 25,
+	Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 25,
 })
 local winPopScale = K.new("UIScale", winBody, { Name = "Pop" }) :: UIScale
 
-local winBack = K.card(winBody, "Back", -6, -4, 752, 528, 28, { "68C6FF", "2B8DF0", "1752B5" }, 90)
-winBack.Rotation = -1.2
+local winBack = K.card(winBody, "Back", 0, 0, 0, 0, 24, { "68C6FF", "2B8DF0", "1752B5" }, 90)
+winBack.Size = UDim2.fromScale(1, 1)
 winBack.ZIndex = 25
 local winBackGrad = winBack:FindFirstChildOfClass("UIGradient") :: UIGradient
 
-K.text(winBody, "Title", "UPGRADES", 18, 6, 320, 54, 42, { ZIndex = 28 }, { shadow = true })
-local perPunchSubtitle = K.text(winBody, "PerPunchInfo", "+1 STR / Punch", 310, 20, 310, 30, 19, {
+local winTitleLbl = K.text(winBody, "Title", "UPGRADES", 16, 8, 220, 44, 34, { ZIndex = 28 }, { shadow = true })
+local perPunchSubtitle = K.text(winBody, "PerPunchInfo", "+1 STR / Punch", 0, 14, 0, 28, 17, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -68, 0, 14), Size = UDim2.fromOffset(210, 28),
 	TextColor3 = K.rgb("FFE256"), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 28,
 })
-local closeBtn = K.button(winBody, "CloseButton", "X", 678, -8, 64, 64, K.RED, 32, { Rotation = 8, ZIndex = 30 })
+local closeBtn = K.button(winBody, "CloseButton", "X", 0, 6, 50, 50, K.RED, 26, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Rotation = 6, ZIndex = 30,
+})
 
-local winPanel = K.card(winBody, "Panel", 16, 70, 708, 434, 22, K.NAVY)
+local winPanel = K.card(winBody, "Panel", 12, 60, 0, 0, 20, K.NAVY)
+winPanel.Size = UDim2.new(1, -24, 1, -72)
 winPanel.ZIndex = 26
 
--- 4-Tab Rail with Sliding Lime Pill
-local tabNames = { "Core", "World 2", "Equipment", "Tempering" }
+-- Responsive 4-Tab Rail (percentage-based so it fits 368px Portrait AND 740px Desktop!)
+local tabNames = { "Core", "World 2", "Equip", "Temper" }
 local tabThemes: { { string } } = {
 	{ "68C6FF", "2B8DF0", "1752B5" },
 	{ "C996FF", "8E4BFF", "6122D4" },
 	LAVA,
 	CRIMSON,
 }
-local tabRail = K.card(winPanel, "TabRail", 14, 12, 680, 50, 14, { "1B384A", "122836", "0B1B26" })
+local tabRail = K.card(winPanel, "TabRail", 10, 10, 0, 46, 12, { "1B384A", "122836", "0B1B26" })
+tabRail.Size = UDim2.new(1, -20, 0, 46)
 tabRail.ZIndex = 27
-local tabPill = K.card(tabRail, "ActiveTabPill", 6, 5, 162, 40, 10, K.LIME)
+local tabPill = K.card(tabRail, "ActiveTabPill", 4, 4, 0, 38, 9, K.LIME)
+tabPill.Size = UDim2.new(0.25, -6, 0, 38)
+tabPill.Position = UDim2.new(0, 4, 0, 4)
 tabPill.ZIndex = 28
-K.gloss(tabPill, 10, 0.55, 0.48)
+K.gloss(tabPill, 9, 0.55, 0.48)
 
-local activeTabIndex = 1
+local winScroll = makeScrollBody(winPanel, "TabScroll", 10, 64, 0, 0)
+K.new("UIPadding", winScroll, { PaddingBottom = UDim.new(0, 10), PaddingRight = UDim.new(0, 6) })
+
 local tabLabels: { TextLabel } = {}
 local tabPages: { Frame } = {}
 
 local function makeTabPage(name: string): Frame
-	local pg = K.frame(winPanel, name, 14, 72, 680, 348, K.WHITE, { BackgroundTransparency = 1, Visible = false, ZIndex = 27 })
+	local pg = K.frame(winScroll, name, 0, 0, 0, 0, K.WHITE, {
+		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1, Visible = false, ZIndex = 27,
+	})
 	K.new("UIListLayout", pg, { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center })
 	return pg
 end
@@ -283,20 +352,20 @@ end
 for i, tName in ipairs(tabNames) do
 	local tb = K.new("TextButton", tabRail, {
 		Name = "Tab_" .. tName, Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(6 + (i - 1) * 168, 5), Size = UDim2.fromOffset(162, 40), ZIndex = 29,
+		Position = UDim2.new((i - 1) * 0.25, 2, 0, 4), Size = UDim2.new(0.25, -4, 0, 38), ZIndex = 29,
 	}) :: TextButton
-	local lbl = K.text(tb, "Label", tName, 0, 0, 162, 40, 18, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
+	local lbl = K.text(tb, "Label", tName, 0, 0, 0, 0, 16, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
 	tabLabels[i] = lbl
 	tabPages[i] = makeTabPage("Page_" .. tName)
 
 	tb.Activated:Connect(function()
-		activeTabIndex = i
 		for idx, pg in ipairs(tabPages) do
 			pg.Visible = (idx == i)
 			tabLabels[idx].TextColor3 = if idx == i then K.WHITE else K.rgb("C8D8EE")
 		end
 		setGradHexes(winBackGrad, tabThemes[i])
-		local targetPos = UDim2.fromOffset(6 + (i - 1) * 168, 5)
+		winScroll.CanvasPosition = Vector2.new(0, 0)
+		local targetPos = UDim2.new((i - 1) * 0.25, 4, 0, 4)
 		if GuiService.ReducedMotionEnabled then
 			tabPill.Position = targetPos
 		else
@@ -307,36 +376,43 @@ end
 tabPages[1].Visible = true
 tabLabels[1].TextColor3 = K.WHITE
 
--- Helper to build clean Figma-matched upgrade row cards
+-- Responsive Upgrade Row Card (adapts cleanly from 340px mobile width up to 700px desktop width!)
 type RowCardRef = {
+	Root: Frame,
+	IconBox: Frame,
+	NameLbl: TextLabel,
+	LevelChip: Frame,
 	LevelLbl: TextLabel,
-	BonusLbl: TextLabel,
 	DescLbl: TextLabel,
+	BonusLbl: TextLabel,
 	BuyBtn: TextButton,
 	BuyGrad: UIGradient,
 	BuyLabel: TextLabel,
 }
-local function createUpgradeRow(parent: Instance, name: string, badge: string, title: string, desc: string, hexes: { string }, height: number, onClick: () -> ()): RowCardRef
-	local row = K.card(parent, name, 0, 0, 680, height, 18, hexes)
-	row.Size = UDim2.new(1, 0, 0, height)
+local allUpgradeRowCards: { RowCardRef } = {}
+
+local function createUpgradeRow(parent: Instance, name: string, badge: string, title: string, desc: string, hexes: { string }, order: number, onClick: () -> ()): RowCardRef
+	local row = K.card(parent, name, 0, 0, 0, 104, 16, hexes)
+	row.Size = UDim2.new(1, 0, 0, 104)
+	row.LayoutOrder = order
 	row.ZIndex = 28
 
-	local iconBox = K.frame(row, "IconBox", 12, math.floor((height - 70) / 2), 70, 70, K.INK, { BackgroundTransparency = 0.32, ZIndex = 29 })
-	K.corner(iconBox, 16)
-	K.stroke(iconBox, 3)
-	K.text(iconBox, "Badge", badge, 0, 0, 0, 0, 22, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, Rotation = -8, ZIndex = 30 })
+	local iconBox = K.frame(row, "IconBox", 10, 18, 66, 66, K.INK, { BackgroundTransparency = 0.32, ZIndex = 29 })
+	K.corner(iconBox, 14)
+	K.stroke(iconBox, 2.5)
+	K.text(iconBox, "Badge", badge, 0, 0, 0, 0, 20, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, Rotation = -6, ZIndex = 30 })
 
-	K.text(row, "Name", title, 94, 10, 260, 28, 23, { ZIndex = 29 })
-	local lvlChip = K.chip(row, "LevelChip", "Lv. 0", 342, 11, 114, 26, VIOLET, 15, 0)
+	local nameLbl = K.text(row, "Name", title, 86, 8, 220, 26, 20, { TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 29 })
+	local lvlChip = K.chip(row, "LevelChip", "Lv. 0", 308, 9, 94, 24, VIOLET, 14, 0)
 	lvlChip.ZIndex = 29
 	local lvlLbl = lvlChip:FindFirstChild("Label") :: TextLabel
 
-	local descLbl = K.text(row, "Desc", desc, 94, 40, 410, 22, 15, { TextColor3 = K.rgb("F0F6FF"), ZIndex = 29 })
-	local bonusLbl = K.text(row, "Bonus", "", 94, 65, 410, 26, 17, { TextColor3 = K.rgb("FFE46B"), ZIndex = 29 })
+	local descLbl = K.text(row, "Desc", desc, 86, 36, 0, 22, 14, { Size = UDim2.new(1, -242, 0, 22), TextColor3 = K.rgb("F0F6FF"), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 29 })
+	local bonusLbl = K.text(row, "Bonus", "", 86, 62, 0, 32, 15, { Size = UDim2.new(1, -242, 0, 32), TextColor3 = K.rgb("FFE46B"), TextWrapped = true, ZIndex = 29 })
 
-	local buyBtn = K.button(row, "BuyButton", "$0", 0, 0, 146, 56, K.LIME, 21, { ZIndex = 30 })
+	local buyBtn = K.button(row, "BuyButton", "$0", 0, 0, 136, 52, K.LIME, 19, { ZIndex = 30 })
 	buyBtn.AnchorPoint = Vector2.new(1, 0.5)
-	buyBtn.Position = UDim2.new(1, -12, 0.5, 0)
+	buyBtn.Position = UDim2.new(1, -10, 0.5, 0)
 	local buyGrad = buyBtn:FindFirstChild("FaceGrad") :: UIGradient
 	local buyLabel = buyBtn:FindFirstChild("Label") :: TextLabel
 
@@ -345,103 +421,111 @@ local function createUpgradeRow(parent: Instance, name: string, badge: string, t
 		onClick()
 	end)
 
-	return { LevelLbl = lvlLbl, BonusLbl = bonusLbl, DescLbl = descLbl, BuyBtn = buyBtn, BuyGrad = buyGrad, BuyLabel = buyLabel }
+	local ref: RowCardRef = {
+		Root = row, IconBox = iconBox, NameLbl = nameLbl, LevelChip = lvlChip, LevelLbl = lvlLbl,
+		DescLbl = descLbl, BonusLbl = bonusLbl, BuyBtn = buyBtn, BuyGrad = buyGrad, BuyLabel = buyLabel,
+	}
+	table.insert(allUpgradeRowCards, ref)
+	return ref
 end
 
--- Tab 1: Core Upgrades (World 1 Lv1-5 + AutoTrain)
-local coreGlovesRow = createUpgradeRow(tabPages[1], "Row_CoreGloves", "GLV", "Training Gloves", "Boosts base Strength per punch (Lv1-5).", { "64C8FF", "2B92F5", "1862C8" }, 104, function() PurchaseUpgrade:FireServer("Gloves") end)
-local coreMultRow = createUpgradeRow(tabPages[1], "Row_CoreMult", "x2+", "Strength Multiplier", "Multiplies all training Strength (Lv1-5).", VIOLET, 104, function() PurchaseUpgrade:FireServer("Multiplier") end)
-local coreAutoRow = createUpgradeRow(tabPages[1], "Row_AutoTrain", "AUTO", "Auto-Train", "Automatically trains at the nearest eligible station.", K.GOLD, 104, function() PurchaseUpgrade:FireServer("AutoTrain") end)
-;(tabPages[1]:FindFirstChild("Row_CoreGloves") :: GuiObject).LayoutOrder = 1
-;(tabPages[1]:FindFirstChild("Row_CoreMult") :: GuiObject).LayoutOrder = 2
-;(tabPages[1]:FindFirstChild("Row_AutoTrain") :: GuiObject).LayoutOrder = 3
+-- Tab 1: Core Upgrades (Order: 1=Gloves, 2=Multiplier, 3=Auto-Train)
+local coreGlovesRow = createUpgradeRow(tabPages[1], "Row_CoreGloves", "GLV", "Training Gloves", "Boosts base Strength per punch (Lv1-5).", { "64C8FF", "2B92F5", "1862C8" }, 1, function() PurchaseUpgrade:FireServer("Gloves") end)
+local coreMultRow = createUpgradeRow(tabPages[1], "Row_CoreMult", "x2+", "Strength Multiplier", "Multiplies all training Strength (Lv1-5).", VIOLET, 2, function() PurchaseUpgrade:FireServer("Multiplier") end)
+local coreAutoRow = createUpgradeRow(tabPages[1], "Row_AutoTrain", "AUTO", "Auto-Train", "Automatically trains at nearest eligible station.", K.GOLD, 3, function() PurchaseUpgrade:FireServer("AutoTrain") end)
 
--- Tab 2: World 2 Upgrades (Forged Gloves Lv6-10 + Foundry Multipliers Lv6-10)
-local w2BannerChip = K.chip(tabPages[2], "W2StatusChip", "WORLD 2 REQUIRED (150 TotalWins)", 0, 0, 680, 34, LAVA, 16, 0)
-w2BannerChip.Size = UDim2.new(1, 0, 0, 34)
-w2BannerChip.ZIndex = 28
+-- Tab 2: World 2 Upgrades
+local w2BannerChip = K.chip(tabPages[2], "W2StatusChip", "WORLD 2 REQUIRED (150 TotalWins)", 0, 0, 0, 34, LAVA, 14, 0)
+w2BannerChip.Size = UDim2.new(1, 0, 0, 34); w2BannerChip.LayoutOrder = 1; w2BannerChip.ZIndex = 28
 local w2BannerLbl = w2BannerChip:FindFirstChild("Label") :: TextLabel
 
-local w2GlovesRow = createUpgradeRow(tabPages[2], "Row_ForgedGloves", "GLV+", "Forged Gloves", "World 2 Lv6-10 forged gauntlets (resets on Rebirth).", { "64C8FF", "2B92F5", "1862C8" }, 112, function() PurchaseUpgrade:FireServer("Gloves") end)
-local w2MultRow = createUpgradeRow(tabPages[2], "Row_FoundryMult", "x19", "Foundry Multiplier", "World 2 Lv6-10 multiplier (resets on Rebirth).", VIOLET, 112, function() PurchaseUpgrade:FireServer("Multiplier") end)
+local w2GlovesRow = createUpgradeRow(tabPages[2], "Row_ForgedGloves", "GLV+", "Forged Gloves", "World 2 Lv6-10 forged gauntlets.", { "64C8FF", "2B92F5", "1862C8" }, 2, function() PurchaseUpgrade:FireServer("Gloves") end)
+local w2MultRow = createUpgradeRow(tabPages[2], "Row_FoundryMult", "x19", "Foundry Multiplier", "World 2 Lv6-10 Strength multiplier.", VIOLET, 3, function() PurchaseUpgrade:FireServer("Multiplier") end)
 
--- Tab 3: Foundry Equipment (Volcanic Dumbbell, Magma Pull-Up Bar, Core Press Machine)
+-- Tab 3: Foundry Equipment
 local equipRows: { RowCardRef } = {}
 local equipMeta = {
-	{ Badge = "DB",  Name = "Volcanic Dumbbell",  Desc = "Req: World 2 + 500 Strength · Base +8 STR / Rep",     Hex = LAVA },
-	{ Badge = "BAR", Name = "Magma Pull-Up Bar",  Desc = "Req: World 2 + 2,500 Strength · Base +14 STR / Rep",  Hex = { "FF7A56", "D94826", "8C2612" } },
-	{ Badge = "MAX", Name = "Core Press Machine", Desc = "Req: World 2 + 8,000 Strength · Base +24 STR / Rep",  Hex = { "FF6B8B", "C93658", "7A1834" } },
+	{ Badge = "DB",  Name = "Volcanic Dumbbell",  Desc = "Req: W2 + 500 STR · +8 Base STR",    Hex = LAVA },
+	{ Badge = "BAR", Name = "Magma Pull-Up Bar",  Desc = "Req: W2 + 2.5K STR · +14 Base STR",  Hex = { "FF7A56", "D94826", "8C2612" } },
+	{ Badge = "MAX", Name = "Core Press Machine", Desc = "Req: W2 + 8K STR · +24 Base STR",    Hex = { "FF6B8B", "C93658", "7A1834" } },
 }
 for i, em in ipairs(equipMeta) do
-	equipRows[i] = createUpgradeRow(tabPages[3], "Row_Equip_" .. tostring(i), em.Badge, em.Name, em.Desc, em.Hex, 104, function()
+	equipRows[i] = createUpgradeRow(tabPages[3], "Row_Equip_" .. tostring(i), em.Badge, em.Name, em.Desc, em.Hex, i, function()
 		PurchaseUpgrade:FireServer("World2Equip")
 	end)
 end
 
 -- Tab 4: Forge Tempering (Permanent Lv1-5)
-local tmpPermChip = K.chip(tabPages[4], "PermBadge", "PERMANENT UPGRADE · SURVIVES REBIRTH (WORLD 2)", 0, 0, 680, 34, K.GOLD, 16, 0)
-tmpPermChip.Size = UDim2.new(1, 0, 0, 34)
-tmpPermChip.ZIndex = 28
+local tmpPermChip = K.chip(tabPages[4], "PermBadge", "PERMANENT · SURVIVES REBIRTH (W2)", 0, 0, 0, 34, K.GOLD, 14, 0)
+tmpPermChip.Size = UDim2.new(1, 0, 0, 34); tmpPermChip.LayoutOrder = 1; tmpPermChip.ZIndex = 28
 
-local pipRow = K.frame(tabPages[4], "PipRow", 0, 0, 680, 44, K.WHITE, { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1, ZIndex = 28 })
-K.new("UIListLayout", pipRow, { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center })
-local tmpPips: { { Frame: Frame, Grad: UIGradient, Lbl: TextLabel } } = {}
+local pipRow = K.frame(tabPages[4], "PipRow", 0, 0, 0, 40, K.WHITE, { Size = UDim2.new(1, 0, 0, 40), BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 28 })
+local pipGrid = Instance.new("UIGridLayout")
+pipGrid.CellPadding = UDim2.fromOffset(6, 0)
+pipGrid.CellSize = UDim2.new(0.2, -5, 1, 0)
+pipGrid.Parent = pipRow
+
+local tmpPips: { { Grad: UIGradient, Lbl: TextLabel } } = {}
 for i = 1, 5 do
-	local pf = K.card(pipRow, "Pip_" .. tostring(i), 0, 0, 128, 42, 10, DARK_OWNED)
-	pf.ZIndex = 29
+	local pf = K.card(pipRow, "Pip_" .. tostring(i), 0, 0, 60, 38, 9, DARK_OWNED); pf.ZIndex = 29
 	local pg = pf:FindFirstChildOfClass("UIGradient") :: UIGradient
-	local pl = K.text(pf, "Lbl", "LV " .. tostring(i), 0, 0, 128, 42, 17, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
-	tmpPips[i] = { Frame = pf, Grad = pg, Lbl = pl }
+	local pl = K.text(pf, "Lbl", "LV " .. tostring(i), 0, 0, 0, 0, 15, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
+	tmpPips[i] = { Grad = pg, Lbl = pl }
 end
 
-local tmpCompareRow = K.frame(tabPages[4], "CompareRow", 0, 0, 680, 134, K.WHITE, { Size = UDim2.new(1, 0, 0, 134), BackgroundTransparency = 1, ZIndex = 28 })
-K.new("UIListLayout", tmpCompareRow, { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), HorizontalAlignment = Enum.HorizontalAlignment.Center })
+local tmpCompareRow = K.frame(tabPages[4], "CompareRow", 0, 0, 0, 118, K.WHITE, { Size = UDim2.new(1, 0, 0, 118), BackgroundTransparency = 1, LayoutOrder = 3, ZIndex = 28 })
+local tmpCompareLayout = Instance.new("UIListLayout")
+tmpCompareLayout.FillDirection = Enum.FillDirection.Horizontal
+tmpCompareLayout.Padding = UDim.new(0, 10)
+tmpCompareLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+tmpCompareLayout.Parent = tmpCompareRow
 
-local dmgBox = K.card(tmpCompareRow, "DmgBox", 0, 0, 333, 130, 16, CRIMSON)
-dmgBox.ZIndex = 29
-K.text(dmgBox, "Hdr", "PERMANENT WALL DAMAGE", 0, 12, 333, 24, 16, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFE256"), ZIndex = 30 })
-local tmpDmgVal = K.text(dmgBox, "Val", "+0% → +8%", 0, 44, 333, 44, 32, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
-K.text(dmgBox, "Cap", "Max Lv.5: +40% Wall Damage", 0, 96, 333, 22, 14, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("F0F6FF"), ZIndex = 30 })
+local dmgBox = K.card(tmpCompareRow, "DmgBox", 0, 0, 0, 114, 14, CRIMSON); dmgBox.Size = UDim2.new(0.5, -5, 0, 114); dmgBox.ZIndex = 29
+K.text(dmgBox, "Hdr", "WALL DAMAGE", 0, 10, 0, 22, 14, { Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFE256"), ZIndex = 30 })
+local tmpDmgVal = K.text(dmgBox, "Val", "+0% → +8%", 0, 38, 0, 40, 24, { Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
+K.text(dmgBox, "Cap", "Max Lv.5: +40%", 0, 84, 0, 20, 13, { Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("F0F6FF"), ZIndex = 30 })
 
-local cashBox = K.card(tmpCompareRow, "CashBox", 0, 0, 333, 130, 16, { "62E87E", "30C454", "1C943A" })
-cashBox.ZIndex = 29
-K.text(cashBox, "Hdr", "PERMANENT CASH REWARD", 0, 12, 333, 24, 16, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFE256"), ZIndex = 30 })
-local tmpCashVal = K.text(cashBox, "Val", "+0% → +5%", 0, 44, 333, 44, 32, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
-K.text(cashBox, "Cap", "Max Lv.5: +25% Cash Rewards", 0, 96, 333, 22, 14, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("F0F6FF"), ZIndex = 30 })
+local cashBox = K.card(tmpCompareRow, "CashBox", 0, 0, 0, 114, 14, { "62E87E", "30C454", "1C943A" }); cashBox.Size = UDim2.new(0.5, -5, 0, 114); cashBox.ZIndex = 29
+K.text(cashBox, "Hdr", "CASH REWARD", 0, 10, 0, 22, 14, { Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFE256"), ZIndex = 30 })
+local tmpCashVal = K.text(cashBox, "Val", "+0% → +5%", 0, 38, 0, 40, 24, { Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
+K.text(cashBox, "Cap", "Max Lv.5: +25%", 0, 84, 0, 20, 13, { Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("F0F6FF"), ZIndex = 30 })
 
-local tmpCtaBtn = K.button(tabPages[4], "TemperBuyBtn", "TEMPER TO LV. 1 — $50K", 0, 0, 680, 62, K.LIME, 24, { Size = UDim2.new(1, 0, 0, 62), ZIndex = 30 })
+local tmpCtaBtn = K.button(tabPages[4], "TemperBuyBtn", "TEMPER TO LV. 1 — $50K", 0, 0, 0, 56, K.LIME, 20, { Size = UDim2.new(1, 0, 0, 56), LayoutOrder = 4, ZIndex = 30 })
 local tmpCtaGrad = tmpCtaBtn:FindFirstChild("FaceGrad") :: UIGradient
 local tmpCtaLbl = tmpCtaBtn:FindFirstChild("Label") :: TextLabel
-tmpCtaBtn.Activated:Connect(function()
-	bounceBtn(tmpCtaBtn)
-	PurchaseUpgrade:FireServer("ForgeTempering")
-end)
+tmpCtaBtn.Activated:Connect(function() bounceBtn(tmpCtaBtn); PurchaseUpgrade:FireServer("ForgeTempering") end)
 
--- === 6. WORLD TRAVEL WINDOW (World 1 Meadow Plaza + World 2 Volcanic Foundry) ===
-local worldRoot = K.frame(gui, "Window_WorldTravel", 0, 0, 740, 490, K.WHITE, {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	BackgroundTransparency = 1, Visible = false, ZIndex = 25,
+-- === 7. RESPONSIVE WORLD TRAVEL WINDOW (2-Column Desktop / 1-Column Scrolling Phone Portrait) ===
+local worldRoot = K.frame(stage, "Window_WorldTravel", 0, 0, 740, 490, K.WHITE, {
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 25,
 })
 local worldFitScale = K.new("UIScale", worldRoot, { Name = "WorldFit" }) :: UIScale
-local worldBody = K.frame(worldRoot, "Body", 0, 0, 740, 490, K.WHITE, {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	BackgroundTransparency = 1, ZIndex = 25,
+local worldBody = K.frame(worldRoot, "Body", 0, 0, 0, 0, K.WHITE, {
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 25,
 })
 local worldPopScale = K.new("UIScale", worldBody, { Name = "Pop" }) :: UIScale
 
-local worldBack = K.card(worldBody, "Back", -6, -4, 752, 498, 28, EMERALD, 90)
-worldBack.Rotation = -1.2
-worldBack.ZIndex = 25
-K.text(worldBody, "Title", "WORLD TRAVEL", 18, 6, 360, 54, 42, { ZIndex = 28 }, { shadow = true })
-local worldTotalWinsLbl = K.text(worldBody, "TotalWinsInfo", "Lifetime TotalWins: 0", 340, 20, 280, 30, 19, {
+local worldBack = K.card(worldBody, "Back", 0, 0, 0, 0, 24, EMERALD, 90); worldBack.Size = UDim2.fromScale(1, 1); worldBack.ZIndex = 25
+K.text(worldBody, "Title", "WORLD TRAVEL", 16, 8, 250, 44, 32, { ZIndex = 28 }, { shadow = true })
+local worldTotalWinsLbl = K.text(worldBody, "TotalWinsInfo", "TotalWins: 0", 0, 14, 0, 28, 16, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -68, 0, 14), Size = UDim2.fromOffset(200, 28),
 	TextColor3 = K.rgb("FFE256"), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 28,
 })
-local worldCloseBtn = K.button(worldBody, "CloseButton", "X", 678, -8, 64, 64, K.RED, 32, { Rotation = 8, ZIndex = 30 })
+local worldCloseBtn = K.button(worldBody, "CloseButton", "X", 0, 6, 50, 50, K.RED, 26, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Rotation = 6, ZIndex = 30,
+})
 
-local worldPanel = K.card(worldBody, "Panel", 16, 70, 708, 404, 22, K.NAVY)
-worldPanel.ZIndex = 26
+local worldPanel = K.card(worldBody, "Panel", 12, 60, 0, 0, 20, K.NAVY); worldPanel.Size = UDim2.new(1, -24, 1, -72); worldPanel.ZIndex = 26
+local worldScroll = makeScrollBody(worldPanel, "WorldScroll", 12, 12, 0, 0)
+K.new("UIPadding", worldScroll, { PaddingBottom = UDim.new(0, 12), PaddingRight = UDim.new(0, 6) })
+local worldCardsLayout = Instance.new("UIListLayout")
+worldCardsLayout.FillDirection = Enum.FillDirection.Horizontal
+worldCardsLayout.Padding = UDim.new(0, 12)
+worldCardsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+worldCardsLayout.Parent = worldScroll
 
 type WorldCardRef = {
+	Root: Frame,
 	StatusLbl: TextLabel,
 	ReqLbl: TextLabel,
 	TravelBtn: TextButton,
@@ -450,121 +534,118 @@ type WorldCardRef = {
 }
 local worldCards: { [number]: WorldCardRef } = {}
 
-local function buildWorldCard(worldId: number, xPos: number, numText: string, title: string, perks: string, desc: string, hexes: { string })
-	local wc = K.card(worldPanel, "Card_World_" .. tostring(worldId), xPos, 16, 330, 372, 20, hexes)
+local function buildWorldCard(worldId: number, numText: string, title: string, perks: string, desc: string, hexes: { string })
+	local wc = K.card(worldScroll, "Card_World_" .. tostring(worldId), 0, 0, 324, 344, 18, hexes)
+	wc.Size = UDim2.new(0.5, -8, 0, 344)
+	wc.LayoutOrder = worldId
 	wc.ZIndex = 27
 
-	local preview = K.frame(wc, "Preview", 14, 14, 302, 118, K.INK, { BackgroundTransparency = 0.34, ZIndex = 28 })
-	K.corner(preview, 14)
-	K.stroke(preview, 2.5)
-	K.text(preview, "Num", numText, 0, 12, 302, 22, 16, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFE256"), ZIndex = 29 })
-	K.text(preview, "Title", title, 0, 36, 302, 36, 28, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 29 })
-	local stChip = K.chip(preview, "Status", "UNLOCKED", 76, 80, 150, 26, K.NAVY, 14, 0)
-	stChip.ZIndex = 29
+	local preview = K.frame(wc, "Preview", 12, 12, 0, 104, K.INK, { Size = UDim2.new(1, -24, 0, 104), BackgroundTransparency = 0.34, ZIndex = 28 })
+	K.corner(preview, 12); K.stroke(preview, 2.5)
+	K.text(preview, "Num", numText, 0, 8, 0, 20, 14, { Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFE256"), ZIndex = 29 })
+	K.text(preview, "Title", title, 0, 30, 0, 32, 24, { Size = UDim2.new(1, 0, 0, 32), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 29 })
+	local stChip = K.chip(preview, "Status", "UNLOCKED", 0, 68, 146, 26, K.NAVY, 13, 0)
+	stChip.AnchorPoint = Vector2.new(0.5, 0); stChip.Position = UDim2.new(0.5, 0, 0, 68); stChip.ZIndex = 29
 	local stLbl = stChip:FindFirstChild("Label") :: TextLabel
 
-	K.text(wc, "Perks", perks, 16, 146, 298, 26, 18, { TextColor3 = K.rgb("FFE46B"), ZIndex = 28 })
-	K.text(wc, "Desc", desc, 16, 176, 298, 46, 15, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = K.rgb("F0F6FF"), ZIndex = 28 })
-	local reqLbl = K.text(wc, "Req", "", 16, 232, 298, 42, 16, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 28 })
+	K.text(wc, "Perks", perks, 12, 126, 0, 24, 16, { Size = UDim2.new(1, -24, 0, 24), TextColor3 = K.rgb("FFE46B"), ZIndex = 28 })
+	K.text(wc, "Desc", desc, 12, 152, 0, 44, 14, { Size = UDim2.new(1, -24, 0, 44), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = K.rgb("F0F6FF"), ZIndex = 28 })
+	local reqLbl = K.text(wc, "Req", "", 12, 202, 0, 44, 14, { Size = UDim2.new(1, -24, 0, 44), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 28 })
 
-	local tBtn = K.button(wc, "TravelBtn", "TRAVEL", 16, 298, 298, 58, K.LIME, 22, { ZIndex = 29 })
+	local tBtn = K.button(wc, "TravelBtn", "TRAVEL", 12, 0, 0, 52, K.LIME, 19, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12), Size = UDim2.new(1, -24, 0, 52), ZIndex = 29,
+	})
 	local tGrad = tBtn:FindFirstChild("FaceGrad") :: UIGradient
 	local tLbl = tBtn:FindFirstChild("Label") :: TextLabel
-	tBtn.Activated:Connect(function()
-		bounceBtn(tBtn)
-		RequestWorldTravel:FireServer(worldId)
-	end)
+	tBtn.Activated:Connect(function() bounceBtn(tBtn); RequestWorldTravel:FireServer(worldId) end)
 
-	worldCards[worldId] = { StatusLbl = stLbl, ReqLbl = reqLbl, TravelBtn = tBtn, TravelGrad = tGrad, TravelLbl = tLbl }
+	worldCards[worldId] = { Root = wc, StatusLbl = stLbl, ReqLbl = reqLbl, TravelBtn = tBtn, TravelGrad = tGrad, TravelLbl = tLbl }
 end
 
-buildWorldCard(1, 16, "WORLD 1", "Meadow Plaza", "+1 Base STR · 5 Stud Walls", "Starter strength plaza, training dummies & 5 breakable stud walls.", { "62E87E", "30C454", "1C943A" })
-buildWorldCard(2, 362, "WORLD 2", "Volcanic Foundry", "+5 Base STR · 5 Volcanic Walls", "High-power foundry with Lv6-10 upgrades, Equipment & Forge Tempering.", LAVA)
+buildWorldCard(1, "WORLD 1", "Meadow Plaza", "+1 Base STR · 5 Stud Walls", "Starter training plaza & 5 breakable stud walls.", { "62E87E", "30C454", "1C943A" })
+buildWorldCard(2, "WORLD 2", "Volcanic Foundry", "+5 Base STR · 5 Volcanic Walls", "Lv6-10 upgrades, Equipment & Forge Tempering.", LAVA)
 
--- === 7. REBIRTH MENU, CONFIRMATION DIALOG & SUCCESS CELEBRATION (Preserved from Phase 4B) ===
-local rebRoot = K.frame(gui, "Window_Rebirth", 0, 0, 680, 520, K.WHITE, {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	BackgroundTransparency = 1, Visible = false, ZIndex = 25,
+-- === 8. RESPONSIVE REBIRTH WINDOW, CONFIRMATION & SUCCESS DIALOGS ===
+local rebRoot = K.frame(stage, "Window_Rebirth", 0, 0, 680, 520, K.WHITE, {
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 25,
 })
 local rebFitScale = K.new("UIScale", rebRoot, { Name = "RebFit" }) :: UIScale
-local rebBody = K.frame(rebRoot, "Body", 0, 0, 680, 520, K.WHITE, {
-	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	BackgroundTransparency = 1, ZIndex = 25,
+local rebBody = K.frame(rebRoot, "Body", 0, 0, 0, 0, K.WHITE, {
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 25,
 })
 local rebPopScale = K.new("UIScale", rebBody, { Name = "Pop" }) :: UIScale
 
-local rebBack = K.card(rebBody, "Back", -6, -4, 692, 528, 28, K.GOLD, 90)
-rebBack.Rotation = -1.5
-rebBack.ZIndex = 25
-K.text(rebBody, "Title", "REBIRTH", 18, 6, 320, 56, 44, { ZIndex = 28 }, { shadow = true })
-local rebCountLbl = K.text(rebBody, "RebirthCount", "Rebirths: 0", 340, 22, 220, 30, 20, { TextColor3 = K.WHITE, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 28 })
-local rebCloseBtn = K.button(rebBody, "CloseButton", "X", 616, -8, 66, 66, K.RED, 34, { Rotation = 8, ZIndex = 30 })
-
-local rebPanel = K.card(rebBody, "Panel", 16, 72, 648, 432, 22, K.NAVY)
-rebPanel.ZIndex = 26
-
-local curBoostCard = K.card(rebPanel, "CurrentBoostCard", 16, 14, 272, 84, 14, K.GREY)
-curBoostCard.ZIndex = 27
-K.text(curBoostCard, "Hdr", "CURRENT BOOST", 0, 8, 272, 22, 15, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("EEF4FF"), ZIndex = 28 })
-local curBoostVal = K.text(curBoostCard, "Val", "1.00x", 0, 32, 272, 44, 36, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 28 })
-
-K.text(rebPanel, "Arrow", "→", 292, 30, 64, 48, 38, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFF08A"), ZIndex = 28 })
-
-local nextBoostCard = K.card(rebPanel, "NextBoostCard", 360, 14, 272, 84, 14, VIOLET)
-nextBoostCard.ZIndex = 27
-local nextBoostHdr = K.text(nextBoostCard, "Hdr", "NEXT REBIRTH (#1)", 0, 8, 272, 22, 15, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFF08A"), ZIndex = 28 })
-local nextBoostVal = K.text(nextBoostCard, "Val", "1.65x", 0, 32, 272, 44, 36, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 28 })
-
-local reqStrCard = K.card(rebPanel, "ReqStrength", 16, 110, 302, 48, 12, { "A866FF", "8042E8", "5C2AB8" })
-reqStrCard.ZIndex = 27
-local reqStrLbl = K.text(reqStrCard, "Val", "STR: 0 / 5,000", 0, 0, 302, 48, 18, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 28 })
-
-local reqWinsCard = K.card(rebPanel, "ReqWins", 330, 110, 302, 48, 12, K.GOLD)
-reqWinsCard.ZIndex = 27
-local reqWinsLbl = K.text(reqWinsCard, "Val", "WINS: 0 / 200", 0, 0, 302, 48, 18, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 28 })
-
-local resetBox = K.card(rebPanel, "ResetBox", 16, 170, 302, 174, 14, { "4A1D2B", "361520", "240D15" })
-resetBox.ZIndex = 27
-K.text(resetBox, "Hdr", "RESETS ON REBIRTH", 12, 10, 278, 24, 17, { TextColor3 = K.rgb("FF9AA4"), ZIndex = 28 })
-K.text(resetBox, "Body", "• Strength & Cash\n• Gloves, Multiplier & Equipment\n• Arm returns to Tier 1\n• Auto-Train switches OFF", 12, 38, 278, 128, 16, {
-	TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextColor3 = K.rgb("F0F6FF"), ZIndex = 28,
+local rebBack = K.card(rebBody, "Back", 0, 0, 0, 0, 24, K.GOLD, 90); rebBack.Size = UDim2.fromScale(1, 1); rebBack.ZIndex = 25
+K.text(rebBody, "Title", "REBIRTH", 16, 8, 220, 44, 34, { ZIndex = 28 }, { shadow = true })
+local rebCountLbl = K.text(rebBody, "RebirthCount", "Rebirths: 0", 0, 14, 0, 28, 17, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -68, 0, 14), Size = UDim2.fromOffset(180, 28),
+	TextColor3 = K.WHITE, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 28,
+})
+local rebCloseBtn = K.button(rebBody, "CloseButton", "X", 0, 6, 50, 50, K.RED, 26, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Rotation = 6, ZIndex = 30,
 })
 
-local keepBox = K.card(rebPanel, "KeepBox", 330, 170, 302, 174, 14, { "1A3E2E", "143023", "0E2219" })
-keepBox.ZIndex = 27
-K.text(keepBox, "Hdr", "KEPT FOREVER", 12, 10, 278, 24, 17, { TextColor3 = K.rgb("A8EE24"), ZIndex = 28 })
-local keepBodyLbl = K.text(keepBox, "Body", "• Permanent 1.65x Boost\n• Forge Tempering Levels\n• TotalWins & Remaining Wins\n• Auto-Train & Unlocked Worlds", 12, 38, 278, 128, 16, {
-	TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextColor3 = K.rgb("F0F6FF"), ZIndex = 28,
-})
+local rebPanel = K.card(rebBody, "Panel", 12, 60, 0, 0, 20, K.NAVY); rebPanel.Size = UDim2.new(1, -24, 1, -72); rebPanel.ZIndex = 26
+local rebScroll = makeScrollBody(rebPanel, "RebirthScroll", 12, 10, 0, 0)
+K.new("UIPadding", rebScroll, { PaddingBottom = UDim.new(0, 10), PaddingRight = UDim.new(0, 6) })
+K.new("UIListLayout", rebScroll, { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center })
 
-local rebCtaBtn = K.button(rebPanel, "RebirthNowBtn", "REBIRTH NOW!", 16, 358, 616, 58, K.LIME, 25, { ZIndex = 29 })
+local boostRow = K.frame(rebScroll, "BoostRow", 0, 0, 0, 78, K.WHITE, { Size = UDim2.new(1, 0, 0, 78), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 27 })
+local curBoostCard = K.card(boostRow, "CurrentBoostCard", 0, 0, 0, 78, 14, K.GREY); curBoostCard.Size = UDim2.new(0.45, 0, 1, 0); curBoostCard.ZIndex = 28
+K.text(curBoostCard, "Hdr", "CURRENT", 0, 6, 0, 20, 13, { Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("EEF4FF"), ZIndex = 29 })
+local curBoostVal = K.text(curBoostCard, "Val", "1.00x", 0, 28, 0, 40, 30, { Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 29 })
+K.text(boostRow, "Arrow", "→", 0, 0, 0, 0, 30, { Position = UDim2.fromScale(0.45, 0), Size = UDim2.fromScale(0.10, 1), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFF08A"), ZIndex = 28 })
+local nextBoostCard = K.card(boostRow, "NextBoostCard", 0, 0, 0, 78, 14, VIOLET); nextBoostCard.Position = UDim2.fromScale(0.55, 0); nextBoostCard.Size = UDim2.new(0.45, 0, 1, 0); nextBoostCard.ZIndex = 28
+local nextBoostHdr = K.text(nextBoostCard, "Hdr", "NEXT (#1)", 0, 6, 0, 20, 13, { Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFF08A"), ZIndex = 29 })
+local nextBoostVal = K.text(nextBoostCard, "Val", "1.65x", 0, 28, 0, 40, 30, { Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 29 })
+
+local reqRow = K.frame(rebScroll, "ReqRow", 0, 0, 0, 44, K.WHITE, { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1, LayoutOrder = 2, ZIndex = 27 })
+local reqStrCard = K.card(reqRow, "ReqStrength", 0, 0, 0, 44, 12, { "A866FF", "8042E8", "5C2AB8" }); reqStrCard.Size = UDim2.new(0.5, -5, 1, 0); reqStrCard.ZIndex = 28
+local reqStrLbl = K.text(reqStrCard, "Val", "STR: 0 / 5,000", 0, 0, 0, 0, 16, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 29 })
+local reqWinsCard = K.card(reqRow, "ReqWins", 0, 0, 0, 44, 12, K.GOLD); reqWinsCard.Position = UDim2.new(0.5, 5, 0, 0); reqWinsCard.Size = UDim2.new(0.5, -5, 1, 0); reqWinsCard.ZIndex = 28
+local reqWinsLbl = K.text(reqWinsCard, "Val", "WINS: 0 / 200", 0, 0, 0, 0, 16, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 29 })
+
+local infoRow = K.frame(rebScroll, "InfoRow", 0, 0, 0, 152, K.WHITE, { Size = UDim2.new(1, 0, 0, 152), BackgroundTransparency = 1, LayoutOrder = 3, ZIndex = 27 })
+local infoRowLayout = Instance.new("UIListLayout")
+infoRowLayout.FillDirection = Enum.FillDirection.Horizontal
+infoRowLayout.Padding = UDim.new(0, 10)
+infoRowLayout.Parent = infoRow
+
+local resetBox = K.card(infoRow, "ResetBox", 0, 0, 0, 148, 14, { "4A1D2B", "361520", "240D15" }); resetBox.Size = UDim2.new(0.5, -5, 0, 148); resetBox.ZIndex = 28
+K.text(resetBox, "Hdr", "RESETS ON REBIRTH", 10, 8, 0, 22, 15, { Size = UDim2.new(1, -20, 0, 22), TextColor3 = K.rgb("FF9AA4"), ZIndex = 29 })
+K.text(resetBox, "Body", "• Strength & Cash\n• Gloves, Multiplier & Equip\n• Arm returns to Tier 1\n• Auto-Train switches OFF", 10, 34, 0, 106, 14, { Size = UDim2.new(1, -20, 0, 106), TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextColor3 = K.rgb("F0F6FF"), ZIndex = 29 })
+
+local keepBox = K.card(infoRow, "KeepBox", 0, 0, 0, 148, 14, { "1A3E2E", "143023", "0E2219" }); keepBox.Size = UDim2.new(0.5, -5, 0, 148); keepBox.ZIndex = 28
+K.text(keepBox, "Hdr", "KEPT FOREVER", 10, 8, 0, 22, 15, { Size = UDim2.new(1, -20, 0, 22), TextColor3 = K.rgb("A8EE24"), ZIndex = 29 })
+local keepBodyLbl = K.text(keepBox, "Body", "• Permanent 1.65x Boost\n• Forge Tempering Levels\n• TotalWins & Remaining Wins\n• Auto-Train & Unlocked Worlds", 10, 34, 0, 106, 14, { Size = UDim2.new(1, -20, 0, 106), TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, TextColor3 = K.rgb("F0F6FF"), ZIndex = 29 })
+
+local rebCtaBtn = K.button(rebScroll, "RebirthNowBtn", "REBIRTH NOW!", 0, 0, 0, 56, K.LIME, 22, { Size = UDim2.new(1, 0, 0, 56), LayoutOrder = 4, ZIndex = 29 })
 local rebCtaGrad = rebCtaBtn:FindFirstChild("FaceGrad") :: UIGradient
 local rebCtaLbl = rebCtaBtn:FindFirstChild("Label") :: TextLabel
 
-local confRoot = K.frame(gui, "Window_RebirthConfirm", 0, 0, 480, 330, K.WHITE, {
+local confRoot = K.frame(stage, "Window_RebirthConfirm", 0, 0, 440, 310, K.WHITE, {
 	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 35,
 })
 local confFitScale = K.new("UIScale", confRoot, { Name = "ConfFit" }) :: UIScale
-local confBack = K.card(confRoot, "Back", 0, 0, 480, 330, 24, K.RED); confBack.ZIndex = 35
-K.text(confBack, "Title", "CONFIRM REBIRTH?", 0, 14, 480, 42, 32, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 36 }, { shadow = true })
-local confInner = K.card(confBack, "Panel", 18, 66, 444, 178, 18, K.NAVY); confInner.ZIndex = 36
-local confBodyLbl = K.text(confInner, "Body", "", 16, 12, 412, 154, 17, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Center, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 37 })
-local confCancelBtn = K.button(confBack, "CancelBtn", "CANCEL", 24, 258, 200, 54, K.GREY, 22, { ZIndex = 37 })
-local confYesBtn = K.button(confBack, "ConfirmBtn", "CONFIRM!", 244, 258, 212, 54, K.LIME, 22, { ZIndex = 37 })
+local confBack = K.card(confRoot, "Back", 0, 0, 0, 0, 22, K.RED); confBack.Size = UDim2.fromScale(1, 1); confBack.ZIndex = 35
+K.text(confBack, "Title", "CONFIRM REBIRTH?", 0, 12, 0, 38, 28, { Size = UDim2.new(1, 0, 0, 38), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 36 }, { shadow = true })
+local confInner = K.card(confBack, "Panel", 14, 58, 0, 174, 16, K.NAVY); confInner.Size = UDim2.new(1, -28, 0, 174); confInner.ZIndex = 36
+local confBodyLbl = K.text(confInner, "Body", "", 12, 10, 0, 0, 16, { Size = UDim2.new(1, -24, 1, -20), TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Center, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 37 })
+local confCancelBtn = K.button(confBack, "CancelBtn", "CANCEL", 14, 0, 0, 52, K.GREY, 20, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -14), Size = UDim2.new(0.46, 0, 0, 52), ZIndex = 37 })
+local confYesBtn = K.button(confBack, "ConfirmBtn", "CONFIRM!", 0, 0, 0, 52, K.LIME, 20, { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -14), Size = UDim2.new(0.48, 0, 0, 52), ZIndex = 37 })
 
-local sucRoot = K.frame(gui, "Window_RebirthSuccess", 0, 0, 480, 330, K.WHITE, {
+local sucRoot = K.frame(stage, "Window_RebirthSuccess", 0, 0, 440, 310, K.WHITE, {
 	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Visible = false, ZIndex = 38,
 })
 local sucFitScale = K.new("UIScale", sucRoot, { Name = "SucFit" }) :: UIScale
-local sucBack = K.card(sucRoot, "Back", 0, 0, 480, 330, 24, VIOLET); sucBack.ZIndex = 38
-local sucTitleLbl = K.text(sucBack, "Title", "REBIRTH #1 COMPLETE!", 0, 22, 480, 42, 30, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFF08A"), ZIndex = 39 }, { shadow = true })
-local sucMultLbl = K.text(sucBack, "HeroMult", "1.65x", 0, 82, 480, 96, 74, { TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 39 }, { shadow = true })
-K.text(sucBack, "Sub", "Permanent Strength Boost Active!", 0, 188, 480, 30, 20, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("E4FF5C"), ZIndex = 39 })
-local sucOkBtn = K.button(sucBack, "AwesomeBtn", "AWESOME!", 110, 244, 260, 58, K.LIME, 24, { ZIndex = 39 })
+local sucBack = K.card(sucRoot, "Back", 0, 0, 0, 0, 22, VIOLET); sucBack.Size = UDim2.fromScale(1, 1); sucBack.ZIndex = 38
+local sucTitleLbl = K.text(sucBack, "Title", "REBIRTH #1 COMPLETE!", 0, 18, 0, 38, 26, { Size = UDim2.new(1, 0, 0, 38), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("FFF08A"), ZIndex = 39 }, { shadow = true })
+local sucMultLbl = K.text(sucBack, "HeroMult", "1.65x", 0, 74, 0, 88, 68, { Size = UDim2.new(1, 0, 0, 88), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 39 }, { shadow = true })
+K.text(sucBack, "Sub", "Permanent Strength Boost Active!", 0, 174, 0, 28, 18, { Size = UDim2.new(1, 0, 0, 28), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("E4FF5C"), ZIndex = 39 })
+local sucOkBtn = K.button(sucBack, "AwesomeBtn", "AWESOME!", 0, 0, 240, 54, K.LIME, 22, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), ZIndex = 39 })
 
--- === 8. SINGLE-WINDOW COORDINATOR (Only 1 modal open at a time + ESC close) ===
+-- === 9. SINGLE-WINDOW COORDINATOR ===
 local activeWindow: string? = nil
-
 local function closeAllWindows()
 	activeWindow = nil
 	dim.Visible = false
@@ -576,10 +657,7 @@ local function closeAllWindows()
 end
 
 local function openWindow(key: string)
-	if activeWindow == key then
-		closeAllWindows()
-		return
-	end
+	if activeWindow == key then closeAllWindows(); return end
 	closeAllWindows()
 	activeWindow = key
 	dim.Visible = true
@@ -593,7 +671,7 @@ local function openWindow(key: string)
 		if GuiService.ReducedMotionEnabled then
 			popSc.Scale = 1
 		else
-			popSc.Scale = 0.80
+			popSc.Scale = 0.84
 			TweenService:Create(popSc, Motion.WinOpen, { Scale = 1 }):Play()
 		end
 	end
@@ -607,9 +685,7 @@ worldCloseBtn.Activated:Connect(function() bounceBtn(worldCloseBtn); closeAllWin
 rebCloseBtn.Activated:Connect(function() bounceBtn(rebCloseBtn); closeAllWindows() end)
 
 UserInputService.InputBegan:Connect(function(input, gp)
-	if not gp and input.KeyCode == Enum.KeyCode.Escape and activeWindow ~= nil then
-		closeAllWindows()
-	end
+	if not gp and input.KeyCode == Enum.KeyCode.Escape and activeWindow ~= nil then closeAllWindows() end
 end)
 
 autoBtn.Activated:Connect(function()
@@ -634,10 +710,7 @@ rebCtaBtn.Activated:Connect(function()
 		return
 	end
 	local nextMult = GameConfig.GetRebirthMultiplier(rebs + 1)
-	confBodyLbl.Text = string.format(
-		"Spend %s Wins and reset Strength, Cash, Gloves, Multiplier & Equipment?\n\nYou permanently unlock %.2fx Strength Boost and keep Forge Tempering, TotalWins, Remaining Wins, Auto-Train & Worlds!",
-		GameConfig.FormatNumber(reqWins), nextMult
-	)
+	confBodyLbl.Text = string.format("Spend %s Wins and reset Strength, Cash, Gloves, Multiplier & Equipment?\n\nYou permanently unlock %.2fx Strength Boost and keep Forge Tempering, TotalWins, Remaining Wins, Auto-Train & Worlds!", GameConfig.FormatNumber(reqWins), nextMult)
 	rebRoot.Visible = false
 	confRoot.Visible = true
 end)
@@ -645,57 +718,299 @@ confCancelBtn.Activated:Connect(function() bounceBtn(confCancelBtn); confRoot.Vi
 confYesBtn.Activated:Connect(function() bounceBtn(confYesBtn); confRoot.Visible = false; RequestRebirth:FireServer() end)
 sucOkBtn.Activated:Connect(function() bounceBtn(sucOkBtn); closeAllWindows() end)
 
--- === 9. RESPONSIVE LAYOUT HANDLER (Desktop / Tablet / Phone Portrait / Phone Landscape) ===
+-- === 10. TRUE MULTI-DEVICE RESPONSIVE ENGINE (PhonePortrait / PhoneLandscape / Tablet / Desktop) ===
+local currentFamily = "Desktop"
+local refreshAll: () -> ()
+
+local function applyRowCardDensity(compact: boolean)
+	for _, rc in ipairs(allUpgradeRowCards) do
+		if compact then
+			rc.Root.Size = UDim2.new(1, 0, 0, 114)
+			rc.IconBox.Visible = false
+			rc.NameLbl.Position = UDim2.fromOffset(10, 8)
+			rc.NameLbl.Size = UDim2.new(1, -112, 0, 24)
+			rc.NameLbl.TextSize = 18
+			rc.LevelChip.Position = UDim2.new(1, -102, 0, 8)
+			rc.DescLbl.Position = UDim2.fromOffset(10, 34)
+			rc.DescLbl.Size = UDim2.new(1, -138, 0, 20)
+			rc.BonusLbl.Position = UDim2.fromOffset(10, 56)
+			rc.BonusLbl.Size = UDim2.new(1, -138, 0, 48)
+			rc.BuyBtn.Size = UDim2.fromOffset(118, 48)
+			rc.BuyBtn.Position = UDim2.new(1, -10, 1, -10)
+			rc.BuyBtn.AnchorPoint = Vector2.new(1, 1)
+			rc.BuyLabel.TextSize = 17
+		else
+			rc.Root.Size = UDim2.new(1, 0, 0, 104)
+			rc.IconBox.Visible = true
+			rc.NameLbl.Position = UDim2.fromOffset(86, 8)
+			rc.NameLbl.Size = UDim2.fromOffset(220, 26)
+			rc.NameLbl.TextSize = 20
+			rc.LevelChip.Position = UDim2.fromOffset(308, 9)
+			rc.DescLbl.Position = UDim2.fromOffset(86, 36)
+			rc.DescLbl.Size = UDim2.new(1, -242, 0, 22)
+			rc.BonusLbl.Position = UDim2.fromOffset(86, 62)
+			rc.BonusLbl.Size = UDim2.new(1, -242, 0, 32)
+			rc.BuyBtn.Size = UDim2.fromOffset(136, 52)
+			rc.BuyBtn.Position = UDim2.new(1, -10, 0.5, 0)
+			rc.BuyBtn.AnchorPoint = Vector2.new(1, 0.5)
+			rc.BuyLabel.TextSize = 19
+		end
+	end
+end
+
 local function updateResponsiveLayout()
 	local cam = workspace.CurrentCamera
-	if not cam then return end
-	local vp = cam.ViewportSize
+	local qaOverride = gui:GetAttribute("QATestViewport")
+	local vp: Vector2
+	if typeof(qaOverride) == "Vector2" and qaOverride.X > 100 and qaOverride.Y > 100 then
+		vp = qaOverride
+		stage.Size = UDim2.fromOffset(vp.X, vp.Y)
+		stage.BackgroundTransparency = 0.85
+		stage.BackgroundColor3 = K.rgb("0A1020")
+		local stStroke = stage:FindFirstChild("QAFrameStroke") :: UIStroke?
+		if not stStroke then
+			stStroke = K.stroke(stage, 3, K.rgb("A8EE24"))
+			stStroke.Name = "QAFrameStroke"
+		end
+	else
+		if not cam then return end
+		vp = cam.ViewportSize
+		stage.Size = UDim2.fromScale(1, 1)
+		stage.BackgroundTransparency = 1
+		local stStroke = stage:FindFirstChild("QAFrameStroke")
+		if stStroke then stStroke:Destroy() end
+	end
+
 	local isPortrait = vp.X < vp.Y
 	local isPhoneLand = (not isPortrait) and (vp.Y <= 500)
+	local isTablet = (not isPortrait) and (vp.Y > 500) and (vp.X <= 1150)
+	local isQA = typeof(qaOverride) == "Vector2"
 
-	local scale = math.clamp(math.min(vp.X / 1280, vp.Y / 780), 0.72, 1.10)
+	local scale = 1.0
 	if isPortrait then
-		scale = math.clamp(vp.X / 480, 0.74, 0.94)
-		evoContainer.Size = UDim2.fromOffset(420, 92)
-		statsStack.AnchorPoint = Vector2.new(0, 0)
-		statsStack.Position = UDim2.new(0, 12, 0, 110)
-		banner.Position = UDim2.new(0.5, 0, 0, 520)
+		currentFamily = "PhonePortrait"
+		scale = math.clamp(vp.X / 390, 0.88, 1.08)
+
+		-- 1. Top Compact Header
+		evoContainer.Size = UDim2.fromOffset(366, 78)
+		evoContainer.Position = UDim2.new(0.5, 0, 0, 8)
+		evoSub.Visible = true
+
+		-- 2. Horizontal 3-Stat Bar right under header (clears center + bottom-left joystick!)
+		statsLayout.FillDirection = Enum.FillDirection.Horizontal
+		statsLayout.Padding = UDim.new(0, 6)
+		statsStack.AnchorPoint = Vector2.new(0.5, 0)
+		statsStack.Position = UDim2.new(0.5, 0, 0, 92)
+		statsStack.Size = UDim2.fromOffset(366, 46)
+		for _, sp in ipairs(statPills) do
+			sp.Root.Size = UDim2.fromOffset(118, 46)
+			sp.IconBox.Size = UDim2.fromOffset(30, 30); sp.IconBox.Position = UDim2.fromOffset(6, 8)
+			sp.TitleLbl.Position = UDim2.fromOffset(42, 4); sp.TitleLbl.Size = UDim2.fromOffset(72, 14); sp.TitleLbl.TextSize = 12
+			sp.ValLbl.Position = UDim2.fromOffset(42, 18); sp.ValLbl.Size = UDim2.fromOffset(72, 24); sp.ValLbl.TextSize = 17
+		end
+
+		-- 3. Right-Edge Mini-Dock (above bottom-right Jump zone!)
+		actionDock.AnchorPoint = Vector2.new(1, 0)
+		actionDock.Position = UDim2.new(1, -12, 0, 148)
+		actionDock.Size = UDim2.fromOffset(116, 206)
+		actionGrid.CellSize = UDim2.fromOffset(116, 46)
+		actionGrid.CellPadding = UDim2.fromOffset(0, 6)
+		for _, b in ipairs(actionButtons) do
+			local l = b:FindFirstChild("Label") :: TextLabel?
+			if l then l.TextSize = 14 end
+		end
+
+		-- 4. Punch Button explicitly ABOVE bottom-right Jump button!
+		punchBtn.Size = UDim2.fromOffset(120, 54)
+		punchBtn.Position = UDim2.new(1, -14, 1, -162)
+		punchBtn.Visible = UserInputService.TouchEnabled or isQA
+		banner.Size = UDim2.fromOffset(366, 42); banner.Position = UDim2.new(0.5, 0, 0, 146)
+
+		-- 5. Dedicated Portrait Scrolling Windows (near 1.0 scale, readable text >= 14px, taps >= 48px!)
+		winRoot.Size = UDim2.fromOffset(368, 560)
+		worldRoot.Size = UDim2.fromOffset(368, 560)
+		rebRoot.Size = UDim2.fromOffset(368, 560)
+		confRoot.Size = UDim2.fromOffset(356, 300)
+		sucRoot.Size = UDim2.fromOffset(356, 300)
+		applyRowCardDensity(true)
+		worldCardsLayout.FillDirection = Enum.FillDirection.Vertical
+		for _, wc in pairs(worldCards) do wc.Root.Size = UDim2.new(1, 0, 0, 268) end
+		infoRowLayout.FillDirection = Enum.FillDirection.Vertical
+		infoRow.Size = UDim2.new(1, 0, 0, 276)
+		resetBox.Size = UDim2.new(1, 0, 0, 132); keepBox.Size = UDim2.new(1, 0, 0, 132)
+		tmpCompareLayout.FillDirection = Enum.FillDirection.Vertical
+		tmpCompareRow.Size = UDim2.new(1, 0, 0, 206)
+		dmgBox.Size = UDim2.new(1, 0, 0, 98); cashBox.Size = UDim2.new(1, 0, 0, 98)
+
 	elseif isPhoneLand then
-		scale = math.clamp(vp.Y / 540, 0.66, 0.88)
-		evoContainer.Size = UDim2.fromOffset(420, 88)
-		statsStack.AnchorPoint = Vector2.new(0, 0.5)
-		statsStack.Position = UDim2.new(0, 12, 0.54, 0)
-		banner.Position = UDim2.new(0.5, 0, 0, 102)
+		currentFamily = "PhoneLandscape"
+		scale = math.clamp(vp.Y / 390, 0.85, 1.05)
+
+		-- 1. Compact Center Header (no 3rd line so gameplay view stays wide open!)
+		evoContainer.Size = UDim2.fromOffset(300, 62)
+		evoContainer.Position = UDim2.new(0.5, 0, 0, 6)
+		evoSub.Visible = false
+
+		-- 2. Top-Left Horizontal 3-Stat Strip (clears bottom-left thumbstick 100%!)
+		statsLayout.FillDirection = Enum.FillDirection.Horizontal
+		statsLayout.Padding = UDim.new(0, 5)
+		statsStack.AnchorPoint = Vector2.new(0, 0)
+		statsStack.Position = UDim2.new(0, 10, 0, 6)
+		statsStack.Size = UDim2.fromOffset(252, 42)
+		for _, sp in ipairs(statPills) do
+			sp.Root.Size = UDim2.fromOffset(80, 42)
+			sp.IconBox.Size = UDim2.fromOffset(22, 22); sp.IconBox.Position = UDim2.fromOffset(4, 10)
+			sp.TitleLbl.Position = UDim2.fromOffset(29, 3); sp.TitleLbl.Size = UDim2.fromOffset(48, 13); sp.TitleLbl.TextSize = 11
+			sp.ValLbl.Position = UDim2.fromOffset(29, 16); sp.ValLbl.Size = UDim2.fromOffset(48, 22); sp.ValLbl.TextSize = 15
+		end
+
+		-- 3. Top-Right 2x2 Compact Action Grid (clears bottom-right jump button 100%!)
+		actionDock.AnchorPoint = Vector2.new(1, 0)
+		actionDock.Position = UDim2.new(1, -10, 0, 6)
+		actionDock.Size = UDim2.fromOffset(196, 94)
+		actionGrid.CellSize = UDim2.fromOffset(94, 44)
+		actionGrid.CellPadding = UDim2.fromOffset(6, 6)
+		for _, b in ipairs(actionButtons) do
+			local l = b:FindFirstChild("Label") :: TextLabel?
+			if l then l.TextSize = 13 end
+		end
+
+		-- 4. Punch Button positioned cleanly LEFT of bottom-right Jump button!
+		punchBtn.Size = UDim2.fromOffset(116, 48)
+		punchBtn.Position = UDim2.new(1, -148, 1, -16)
+		punchBtn.Visible = UserInputService.TouchEnabled or isQA
+		banner.Size = UDim2.fromOffset(360, 38); banner.Position = UDim2.new(0.5, 0, 0, 74)
+
+		-- 5. Landscape Scrolling Windows
+		winRoot.Size = UDim2.fromOffset(660, 344)
+		worldRoot.Size = UDim2.fromOffset(660, 344)
+		rebRoot.Size = UDim2.fromOffset(640, 344)
+		confRoot.Size = UDim2.fromOffset(430, 300)
+		sucRoot.Size = UDim2.fromOffset(430, 300)
+		applyRowCardDensity(false)
+		worldCardsLayout.FillDirection = Enum.FillDirection.Horizontal
+		for _, wc in pairs(worldCards) do wc.Root.Size = UDim2.new(0.5, -8, 0, 290) end
+		infoRowLayout.FillDirection = Enum.FillDirection.Horizontal
+		infoRow.Size = UDim2.new(1, 0, 0, 148)
+		resetBox.Size = UDim2.new(0.5, -5, 0, 144); keepBox.Size = UDim2.new(0.5, -5, 0, 144)
+		tmpCompareLayout.FillDirection = Enum.FillDirection.Horizontal
+		tmpCompareRow.Size = UDim2.new(1, 0, 0, 114)
+		dmgBox.Size = UDim2.new(0.5, -5, 0, 110); cashBox.Size = UDim2.new(0.5, -5, 0, 110)
+
+	elseif isTablet then
+		currentFamily = "Tablet"
+		scale = math.clamp(math.min(vp.X / 1024, vp.Y / 768), 0.86, 1.05)
+
+		evoContainer.Size = UDim2.fromOffset(420, 86)
+		evoContainer.Position = UDim2.new(0.5, 0, 0, 10)
+		evoSub.Visible = true
+
+		statsLayout.FillDirection = Enum.FillDirection.Vertical
+		statsLayout.Padding = UDim.new(0, 8)
+		statsStack.AnchorPoint = Vector2.new(0, 0)
+		statsStack.Position = UDim2.new(0, 14, 0, 116)
+		statsStack.Size = UDim2.fromOffset(186, 174)
+		for _, sp in ipairs(statPills) do
+			sp.Root.Size = UDim2.fromOffset(186, 52)
+			sp.IconBox.Size = UDim2.fromOffset(36, 36); sp.IconBox.Position = UDim2.fromOffset(8, 8)
+			sp.TitleLbl.Position = UDim2.fromOffset(50, 4); sp.TitleLbl.Size = UDim2.fromOffset(128, 15); sp.TitleLbl.TextSize = 13
+			sp.ValLbl.Position = UDim2.fromOffset(50, 20); sp.ValLbl.Size = UDim2.fromOffset(128, 26); sp.ValLbl.TextSize = 21
+		end
+
+		actionDock.AnchorPoint = Vector2.new(0, 0)
+		actionDock.Position = UDim2.new(0, 14, 0, 298)
+		actionDock.Size = UDim2.fromOffset(186, 214)
+		actionGrid.CellSize = UDim2.fromOffset(186, 46)
+		actionGrid.CellPadding = UDim2.fromOffset(0, 8)
+		for _, b in ipairs(actionButtons) do
+			local l = b:FindFirstChild("Label") :: TextLabel?
+			if l then l.TextSize = 17 end
+		end
+
+		punchBtn.Size = UDim2.fromOffset(132, 56)
+		punchBtn.Position = UDim2.new(1, -156, 1, -24)
+		punchBtn.Visible = UserInputService.TouchEnabled or isQA
+		banner.Size = UDim2.fromOffset(420, 44); banner.Position = UDim2.new(0.5, 0, 0, 104)
+
+		winRoot.Size = UDim2.fromOffset(720, 510)
+		worldRoot.Size = UDim2.fromOffset(720, 480)
+		rebRoot.Size = UDim2.fromOffset(660, 510)
+		confRoot.Size = UDim2.fromOffset(440, 310)
+		sucRoot.Size = UDim2.fromOffset(440, 310)
+		applyRowCardDensity(false)
+		worldCardsLayout.FillDirection = Enum.FillDirection.Horizontal
+		for _, wc in pairs(worldCards) do wc.Root.Size = UDim2.new(0.5, -8, 0, 344) end
+		infoRowLayout.FillDirection = Enum.FillDirection.Horizontal
+		infoRow.Size = UDim2.new(1, 0, 0, 152)
+		resetBox.Size = UDim2.new(0.5, -5, 0, 148); keepBox.Size = UDim2.new(0.5, -5, 0, 148)
+		tmpCompareLayout.FillDirection = Enum.FillDirection.Horizontal
+		tmpCompareRow.Size = UDim2.new(1, 0, 0, 118)
+		dmgBox.Size = UDim2.new(0.5, -5, 0, 114); cashBox.Size = UDim2.new(0.5, -5, 0, 114)
+
 	else
-		evoContainer.Size = UDim2.fromOffset(468, 94)
-		statsStack.AnchorPoint = Vector2.new(0, 0.5)
-		statsStack.Position = UDim2.new(0, 14, 0.52, 0)
-		banner.Position = UDim2.new(0.5, 0, 0, 110)
+		currentFamily = "Desktop"
+		scale = math.clamp(math.min(vp.X / 1280, vp.Y / 780), 0.78, 1.10)
+
+		evoContainer.Size = UDim2.fromOffset(468, 90)
+		evoContainer.Position = UDim2.new(0.5, 0, 0, 10)
+		evoSub.Visible = true
+
+		statsLayout.FillDirection = Enum.FillDirection.Vertical
+		statsLayout.Padding = UDim.new(0, 8)
+		statsStack.AnchorPoint = Vector2.new(0, 0)
+		statsStack.Position = UDim2.new(0, 14, 0, 140)
+		statsStack.Size = UDim2.fromOffset(202, 180)
+		for _, sp in ipairs(statPills) do
+			sp.Root.Size = UDim2.fromOffset(202, 54)
+			sp.IconBox.Size = UDim2.fromOffset(38, 38); sp.IconBox.Position = UDim2.fromOffset(8, 8)
+			sp.TitleLbl.Position = UDim2.fromOffset(54, 4); sp.TitleLbl.Size = UDim2.fromOffset(140, 16); sp.TitleLbl.TextSize = 14
+			sp.ValLbl.Position = UDim2.fromOffset(54, 20); sp.ValLbl.Size = UDim2.fromOffset(140, 28); sp.ValLbl.TextSize = 22
+		end
+
+		actionDock.AnchorPoint = Vector2.new(0, 0)
+		actionDock.Position = UDim2.new(0, 14, 0, 328)
+		actionDock.Size = UDim2.fromOffset(202, 224)
+		actionGrid.CellSize = UDim2.fromOffset(202, 48)
+		actionGrid.CellPadding = UDim2.fromOffset(0, 8)
+		for _, b in ipairs(actionButtons) do
+			local l = b:FindFirstChild("Label") :: TextLabel?
+			if l then l.TextSize = 18 end
+		end
+
+		punchBtn.Visible = UserInputService.TouchEnabled
+		banner.Size = UDim2.fromOffset(440, 44); banner.Position = UDim2.new(0.5, 0, 0, 108)
+
+		winRoot.Size = UDim2.fromOffset(740, 520)
+		worldRoot.Size = UDim2.fromOffset(740, 490)
+		rebRoot.Size = UDim2.fromOffset(680, 520)
+		confRoot.Size = UDim2.fromOffset(440, 310)
+		sucRoot.Size = UDim2.fromOffset(440, 310)
+		applyRowCardDensity(false)
+		worldCardsLayout.FillDirection = Enum.FillDirection.Horizontal
+		for _, wc in pairs(worldCards) do wc.Root.Size = UDim2.new(0.5, -8, 0, 344) end
+		infoRowLayout.FillDirection = Enum.FillDirection.Horizontal
+		infoRow.Size = UDim2.new(1, 0, 0, 152)
+		resetBox.Size = UDim2.new(0.5, -5, 0, 148); keepBox.Size = UDim2.new(0.5, -5, 0, 148)
+		tmpCompareLayout.FillDirection = Enum.FillDirection.Horizontal
+		tmpCompareRow.Size = UDim2.new(1, 0, 0, 118)
+		dmgBox.Size = UDim2.new(0.5, -5, 0, 114); cashBox.Size = UDim2.new(0.5, -5, 0, 114)
 	end
+
 	rootScale.Scale = scale
 
-	local availW = (vp.X / scale) * 0.92
-	local availH = (vp.Y / scale) * 0.88
-	winFitScale.Scale = math.clamp(math.min(availW / 760, availH / 540), 0.50, 1.05)
-	worldFitScale.Scale = math.clamp(math.min(availW / 760, availH / 510), 0.50, 1.05)
-	rebFitScale.Scale = math.clamp(math.min(availW / 700, availH / 540), 0.50, 1.05)
-	local modalS = math.clamp(math.min(availW / 500, availH / 350), 0.58, 1.05)
+	local availW = (vp.X / scale) * 0.94
+	local availH = (vp.Y / scale) * 0.92
+	winFitScale.Scale = math.clamp(math.min(availW / winRoot.Size.X.Offset, availH / winRoot.Size.Y.Offset), 0.72, 1.02)
+	worldFitScale.Scale = math.clamp(math.min(availW / worldRoot.Size.X.Offset, availH / worldRoot.Size.Y.Offset), 0.72, 1.02)
+	rebFitScale.Scale = math.clamp(math.min(availW / rebRoot.Size.X.Offset, availH / rebRoot.Size.Y.Offset), 0.72, 1.02)
+	local modalS = math.clamp(math.min(availW / confRoot.Size.X.Offset, availH / confRoot.Size.Y.Offset), 0.75, 1.02)
 	confFitScale.Scale = modalS
 	sucFitScale.Scale = modalS
+
+	if refreshAll then refreshAll() end
 end
 
-updateResponsiveLayout()
-if workspace.CurrentCamera then
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveLayout)
-end
-workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
-	updateResponsiveLayout()
-	if workspace.CurrentCamera then
-		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveLayout)
-	end
-end)
-
--- === 10. LIVE STATE SYNC (Reads ONLY replicated server attributes + GameConfig/WorldConfig) ===
+-- === 11. LIVE STATE SYNC ===
 local function pop(scaleObj: UIScale)
 	if GuiService.ReducedMotionEnabled then return end
 	scaleObj.Scale = 1.12
@@ -707,18 +1022,15 @@ local lastStrength, lastCash, lastWins = -1, -1, -1
 local function applyBtnState(btnGrad: UIGradient, btnLbl: TextLabel, text: string, state: "buy" | "locked" | "owned")
 	btnLbl.Text = text
 	if state == "owned" then
-		setGradHexes(btnGrad, DARK_OWNED)
-		btnLbl.TextColor3 = K.rgb("A8EE24")
+		setGradHexes(btnGrad, DARK_OWNED); btnLbl.TextColor3 = K.rgb("A8EE24")
 	elseif state == "buy" then
-		setGradHexes(btnGrad, K.LIME)
-		btnLbl.TextColor3 = K.WHITE
+		setGradHexes(btnGrad, K.LIME); btnLbl.TextColor3 = K.WHITE
 	else
-		setGradHexes(btnGrad, K.GREY)
-		btnLbl.TextColor3 = K.rgb("E2EEFF")
+		setGradHexes(btnGrad, K.GREY); btnLbl.TextColor3 = K.rgb("E2EEFF")
 	end
 end
 
-local function refreshAll()
+refreshAll = function()
 	local str = (localPlayer:GetAttribute("Strength") :: number?) or 0
 	local cash = (localPlayer:GetAttribute("Cash") :: number?) or 0
 	local wins = (localPlayer:GetAttribute("Wins") :: number?) or 0
@@ -737,52 +1049,47 @@ local function refreshAll()
 	local perPunch = GameConfig.ComputeStrengthPerPunch(gLvl, mLvl, rebs, wCfg.BaseStrengthPerPunch)
 	local curMult = GameConfig.GetRebirthMultiplier(rebs)
 
-	-- HUD Pills & Top Meta
-	strengthValLbl.Text = GameConfig.FormatNumber(str)
-	cashValLbl.Text = "$" .. GameConfig.FormatNumber(cash)
-	winsValLbl.Text = GameConfig.FormatNumber(wins)
+	strPill.ValLbl.Text = GameConfig.FormatNumber(str)
+	cashPill.ValLbl.Text = "$" .. GameConfig.FormatNumber(cash)
+	winPill.ValLbl.Text = GameConfig.FormatNumber(wins)
 	perPunchSubtitle.Text = "+" .. GameConfig.FormatNumber(perPunch) .. " STR / Punch"
-	local camNow = workspace.CurrentCamera
-	local isCompactHdr = camNow ~= nil and (camNow.ViewportSize.X < 900 or camNow.ViewportSize.Y <= 520)
-	if isCompactHdr then
+
+	if currentFamily == "PhonePortrait" or currentFamily == "PhoneLandscape" then
 		worldRebMeta.Text = string.format("W%d · R%d (%.2fx)", wCfg.Id, rebs, curMult)
 	else
 		worldRebMeta.Text = string.format("W%d: %s · R%d (%.2fx)", wCfg.Id, wCfg.Name, rebs, curMult)
 	end
 
 	local wBtnLbl = worldsBtn:FindFirstChild("Label") :: TextLabel?
-	if wBtnLbl then wBtnLbl.Text = string.format("WORLDS (W%d)", wCfg.Id) end
+	if wBtnLbl then
+		wBtnLbl.Text = if currentFamily == "PhoneLandscape" then string.format("W%d", wCfg.Id) else string.format("WORLDS (W%d)", wCfg.Id)
+	end
 	worldsDot.Visible = w2Unlocked and (curWorld == 1)
 
 	local rBtnLbl = rebirthBtn:FindFirstChild("Label") :: TextLabel?
 	if rBtnLbl then rBtnLbl.Text = if rebs > 0 then string.format("REBIRTH (R%d)", rebs) else "REBIRTH" end
 
-	if lastStrength >= 0 and str > lastStrength then pop(strengthPop) end
-	if lastCash >= 0 and cash > lastCash then pop(cashPop) end
-	if lastWins >= 0 and wins > lastWins then pop(winsPop) end
+	if lastStrength >= 0 and str > lastStrength then pop(strPill.Pop) end
+	if lastCash >= 0 and cash > lastCash then pop(cashPill.Pop) end
+	if lastWins >= 0 and wins > lastWins then pop(winPill.Pop) end
 	lastStrength, lastCash, lastWins = str, cash, wins
 
-	-- Evolution Bar
 	local tier = GameConfig.GetTierForStrength(str)
 	local nextTier = GameConfig.GetNextTier(tier.Id)
 	evoHeader.Text = string.format("Tier %d · %s", tier.Id, tier.Name)
 	if nextTier then
 		local prog = GameConfig.GetTierProgress(str)
 		local pct = math.floor(prog * 100 + 0.5)
-		if GuiService.ReducedMotionEnabled then
-			barFill.Size = UDim2.fromScale(prog, 1)
-		else
-			TweenService:Create(barFill, Motion.Bar, { Size = UDim2.fromScale(prog, 1) }):Play()
-		end
-		pctText.Text = string.format("%d%%  (%s / %s)", pct, GameConfig.FormatNumber(str), GameConfig.FormatNumber(nextTier.MinStrength))
-		evoSub.Text = string.format("Reach %s Strength for %s!", GameConfig.FormatNumber(nextTier.MinStrength), nextTier.Name)
+		if GuiService.ReducedMotionEnabled then barFill.Size = UDim2.fromScale(prog, 1)
+		else TweenService:Create(barFill, Motion.Bar, { Size = UDim2.fromScale(prog, 1) }):Play() end
+		pctText.Text = string.format("%d%% (%s/%s)", pct, GameConfig.FormatNumber(str), GameConfig.FormatNumber(nextTier.MinStrength))
+		evoSub.Text = string.format("Reach %s STR for %s!", GameConfig.FormatNumber(nextTier.MinStrength), nextTier.Name)
 	else
 		barFill.Size = UDim2.fromScale(1, 1)
-		pctText.Text = "100%  ·  MAX TIER"
+		pctText.Text = "100% · MAX TIER"
 		evoSub.Text = "CYBERNETIC GAUNTLET UNLOCKED!"
 	end
 
-	-- Auto-Train Button
 	local autoGrad = autoBtn:FindFirstChild("FaceGrad") :: UIGradient?
 	local autoLbl = autoBtn:FindFirstChild("Label") :: TextLabel?
 	if autoUnlocked then
@@ -794,64 +1101,53 @@ local function refreshAll()
 			if autoGrad then setGradHexes(autoGrad, K.RED) end
 		end
 	else
-		if autoLbl then autoLbl.Text = "AUTO: LOCKED" end
+		if autoLbl then autoLbl.Text = if currentFamily == "PhoneLandscape" then "AUTO" else "AUTO: LOCKED" end
 		if autoGrad then setGradHexes(autoGrad, K.GREY) end
 	end
 
-	-- === TAB 1: CORE UPGRADES (Lv1-5) ===
+	-- Core Tab
 	local anyAffordable = false
 	local gCfg = GameConfig.Upgrades.Items.Gloves
 	local mCfg = GameConfig.Upgrades.Items.Multiplier
 	local aCfg = GameConfig.Upgrades.Items.AutoTrain
 
-	local gCoreLvl = math.min(gLvl, 5)
-	coreGlovesRow.LevelLbl.Text = string.format("Lv. %d / 5", gCoreLvl)
+	coreGlovesRow.LevelLbl.Text = string.format("Lv. %d / 5", math.min(gLvl, 5))
 	local curGB = if gLvl > 0 then gCfg.BonusPerLevel[gLvl] else 0
 	if gLvl < 5 then
 		local cost = gCfg.Prices[gLvl + 1]
 		coreGlovesRow.BonusLbl.Text = string.format("Base Bonus: +%d → +%d STR", curGB, gCfg.BonusPerLevel[gLvl + 1])
-		local ok = cash >= cost
-		if ok then anyAffordable = true end
+		local ok = cash >= cost; if ok then anyAffordable = true end
 		applyBtnState(coreGlovesRow.BuyGrad, coreGlovesRow.BuyLabel, "$" .. GameConfig.FormatNumber(cost), if ok then "buy" else "locked")
 	else
-		coreGlovesRow.BonusLbl.Text = "World 1 Maxed! See World 2 tab for Lv6-10"
+		coreGlovesRow.BonusLbl.Text = "World 1 Maxed! See World 2 tab"
 		applyBtnState(coreGlovesRow.BuyGrad, coreGlovesRow.BuyLabel, "MAX W1", "owned")
 	end
 
-	local mCoreLvl = math.min(mLvl, 5)
-	coreMultRow.LevelLbl.Text = string.format("Lv. %d / 5", mCoreLvl)
+	coreMultRow.LevelLbl.Text = string.format("Lv. %d / 5", math.min(mLvl, 5))
 	local curMV = if mLvl > 0 then mCfg.Multipliers[mLvl] else 1
 	if mLvl < 5 then
 		local cost = mCfg.Prices[mLvl + 1]
 		coreMultRow.BonusLbl.Text = string.format("Multiplier: %.1fx → %.1fx", curMV, mCfg.Multipliers[mLvl + 1])
-		local ok = cash >= cost
-		if ok then anyAffordable = true end
+		local ok = cash >= cost; if ok then anyAffordable = true end
 		applyBtnState(coreMultRow.BuyGrad, coreMultRow.BuyLabel, "$" .. GameConfig.FormatNumber(cost), if ok then "buy" else "locked")
 	else
-		coreMultRow.BonusLbl.Text = "World 1 Maxed! See World 2 tab for Lv6-10"
+		coreMultRow.BonusLbl.Text = "World 1 Maxed! See World 2 tab"
 		applyBtnState(coreMultRow.BuyGrad, coreMultRow.BuyLabel, "MAX W1", "owned")
 	end
 
-	coreAutoRow.LevelLbl.Text = if autoUnlocked then "OWNED" else "Lv. 0 / 1"
 	local cdStr = string.format("%.2fs", GameConfig.Training.AutoTrainInterval)
+	coreAutoRow.LevelLbl.Text = if autoUnlocked then "OWNED" else "Lv. 0 / 1"
 	if autoUnlocked then
-		coreAutoRow.BonusLbl.Text = if autoEnabled
-			then string.format("Status: ENABLED (%s interval) · Kept across Rebirths", cdStr)
-			else string.format("Status: DISABLED (%s interval) · Tap AUTO on HUD", cdStr)
-	else
-		coreAutoRow.BonusLbl.Text = string.format("Interval: %s · Permanent unlock (kept across Rebirths)", cdStr)
-	end
-	if autoUnlocked then
+		coreAutoRow.BonusLbl.Text = if autoEnabled then string.format("Status: ENABLED (%s) · Kept forever", cdStr) else string.format("Status: DISABLED (%s) · Tap AUTO", cdStr)
 		applyBtnState(coreAutoRow.BuyGrad, coreAutoRow.BuyLabel, "OWNED", "owned")
 	else
-		local cost = aCfg.Prices[1]
-		local ok = cash >= cost
-		if ok then anyAffordable = true end
+		coreAutoRow.BonusLbl.Text = string.format("Interval: %s · Kept across Rebirths", cdStr)
+		local cost = aCfg.Prices[1]; local ok = cash >= cost; if ok then anyAffordable = true end
 		applyBtnState(coreAutoRow.BuyGrad, coreAutoRow.BuyLabel, "$" .. GameConfig.FormatNumber(cost), if ok then "buy" else "locked")
 	end
 
-	-- === TAB 2: WORLD 2 UPGRADES (Forged Gloves Lv6-10 & Foundry Multipliers Lv6-10) ===
-	w2BannerLbl.Text = if w2Unlocked then "WORLD 2 UNLOCKED · Forged Gloves & Foundry Multipliers Active" else string.format("LOCKED — Reach 150 TotalWins to unlock World 2 (%d / 150)", totalWins)
+	-- World 2 Tab
+	w2BannerLbl.Text = if w2Unlocked then "WORLD 2 UNLOCKED · Lv6-10 Active" else string.format("LOCKED — Need 150 TotalWins (%d/150)", totalWins)
 	w2GlovesRow.LevelLbl.Text = string.format("Lv. %d / 10", gLvl)
 	if gLvl >= 10 then
 		w2GlovesRow.BonusLbl.Text = string.format("MAXED: +%d Base STR", gCfg.BonusPerLevel[10])
@@ -860,13 +1156,12 @@ local function refreshAll()
 		w2GlovesRow.BonusLbl.Text = "Next W2 Tier: +28 Base STR ($35K)"
 		applyBtnState(w2GlovesRow.BuyGrad, w2GlovesRow.BuyLabel, "W2 LOCKED", "locked")
 	elseif gLvl < 5 then
-		w2GlovesRow.BonusLbl.Text = "Max Core Gloves (Lv.5) first to forge Lv.6!"
+		w2GlovesRow.BonusLbl.Text = "Max Core Gloves (Lv.5) first!"
 		applyBtnState(w2GlovesRow.BuyGrad, w2GlovesRow.BuyLabel, "NEED LV.5", "locked")
 	else
 		local cost = gCfg.Prices[gLvl + 1]
 		w2GlovesRow.BonusLbl.Text = string.format("Base Bonus: +%d → +%d STR", curGB, gCfg.BonusPerLevel[gLvl + 1])
-		local ok = cash >= cost
-		if ok then anyAffordable = true end
+		local ok = cash >= cost; if ok then anyAffordable = true end
 		applyBtnState(w2GlovesRow.BuyGrad, w2GlovesRow.BuyLabel, "$" .. GameConfig.FormatNumber(cost), if ok then "buy" else "locked")
 	end
 
@@ -878,104 +1173,78 @@ local function refreshAll()
 		w2MultRow.BonusLbl.Text = "Next W2 Tier: 6.5x Multiplier ($95K)"
 		applyBtnState(w2MultRow.BuyGrad, w2MultRow.BuyLabel, "W2 LOCKED", "locked")
 	elseif mLvl < 5 then
-		w2MultRow.BonusLbl.Text = "Max Core Multiplier (Lv.5) first for Lv.6!"
+		w2MultRow.BonusLbl.Text = "Max Core Multiplier (Lv.5) first!"
 		applyBtnState(w2MultRow.BuyGrad, w2MultRow.BuyLabel, "NEED LV.5", "locked")
 	else
 		local cost = mCfg.Prices[mLvl + 1]
 		w2MultRow.BonusLbl.Text = string.format("Multiplier: %.1fx → %.1fx", curMV, mCfg.Multipliers[mLvl + 1])
-		local ok = cash >= cost
-		if ok then anyAffordable = true end
+		local ok = cash >= cost; if ok then anyAffordable = true end
 		applyBtnState(w2MultRow.BuyGrad, w2MultRow.BuyLabel, "$" .. GameConfig.FormatNumber(cost), if ok then "buy" else "locked")
 	end
 
-	-- === TAB 3: FOUNDRY EQUIPMENT (3 stations) ===
+	-- Equipment Tab
 	local eqCfg = GameConfig.Upgrades.Items.World2Equip
 	for i = 1, 3 do
 		local row = equipRows[i]
-		local cost = eqCfg.Prices[i]
-		local reqS = eqCfg.RequiredStrength[i]
-		local baseS = eqCfg.BaseStrength[i]
-		row.BonusLbl.Text = string.format("Training Reward: +%d Base STR · Req: %s STR", baseS, GameConfig.FormatNumber(reqS))
+		local cost, reqS, baseS = eqCfg.Prices[i], eqCfg.RequiredStrength[i], eqCfg.BaseStrength[i]
+		row.BonusLbl.Text = string.format("+%d Base STR · Req: %s STR", baseS, GameConfig.FormatNumber(reqS))
 		if eqLvl >= i then
-			row.LevelLbl.Text = "OWNED"
-			applyBtnState(row.BuyGrad, row.BuyLabel, "OWNED", "owned")
+			row.LevelLbl.Text = "OWNED"; applyBtnState(row.BuyGrad, row.BuyLabel, "OWNED", "owned")
 		elseif not w2Unlocked then
-			row.LevelLbl.Text = "W2 LOCKED"
-			applyBtnState(row.BuyGrad, row.BuyLabel, "W2 LOCKED", "locked")
+			row.LevelLbl.Text = "LOCKED"; applyBtnState(row.BuyGrad, row.BuyLabel, "W2 LOCKED", "locked")
 		elseif eqLvl == i - 1 then
 			row.LevelLbl.Text = "NEXT"
-			local ok = (cash >= cost and str >= reqS)
-			if ok then anyAffordable = true end
+			local ok = (cash >= cost and str >= reqS); if ok then anyAffordable = true end
 			applyBtnState(row.BuyGrad, row.BuyLabel, "$" .. GameConfig.FormatNumber(cost), if ok then "buy" else "locked")
 		else
-			row.LevelLbl.Text = "LOCKED"
-			applyBtnState(row.BuyGrad, row.BuyLabel, "PREV REQ", "locked")
+			row.LevelLbl.Text = "LOCKED"; applyBtnState(row.BuyGrad, row.BuyLabel, "PREV REQ", "locked")
 		end
 	end
 
-	-- === TAB 4: FORGE TEMPERING (Permanent Lv1-5) ===
+	-- Tempering Tab
 	local tCfg = GameConfig.Upgrades.Items.ForgeTempering
 	for i = 1, 5 do
 		local filled = tmpLvl >= i
 		setGradHexes(tmpPips[i].Grad, if filled then K.GOLD else DARK_OWNED)
 		tmpPips[i].Lbl.TextColor3 = if filled then K.INK else K.rgb("8A93A8")
 	end
-	local curDmgPct = tmpLvl * 8
-	local curCashPct = tmpLvl * 5
 	if tmpLvl >= 5 then
-		tmpDmgVal.Text = string.format("+%d%% (MAX)", curDmgPct)
-		tmpCashVal.Text = string.format("+%d%% (MAX)", curCashPct)
+		tmpDmgVal.Text = "+40% (MAX)"; tmpCashVal.Text = "+25% (MAX)"
 		applyBtnState(tmpCtaGrad, tmpCtaLbl, "FORGE TEMPERING MAXED!", "owned")
 	else
 		local nextCost = tCfg.Prices[tmpLvl + 1]
-		tmpDmgVal.Text = string.format("+%d%% → +%d%%", curDmgPct, (tmpLvl + 1) * 8)
-		tmpCashVal.Text = string.format("+%d%% → +%d%%", curCashPct, (tmpLvl + 1) * 5)
+		tmpDmgVal.Text = string.format("+%d%% → +%d%%", tmpLvl * 8, (tmpLvl + 1) * 8)
+		tmpCashVal.Text = string.format("+%d%% → +%d%%", tmpLvl * 5, (tmpLvl + 1) * 5)
 		if not w2Unlocked then
 			applyBtnState(tmpCtaGrad, tmpCtaLbl, "UNLOCK WORLD 2 FIRST", "locked")
 		else
-			local ok = cash >= nextCost
-			if ok then anyAffordable = true end
-			applyBtnState(tmpCtaGrad, tmpCtaLbl, string.format("TEMPER TO LV. %d — $%s", tmpLvl + 1, GameConfig.FormatNumber(nextCost)), if ok then "buy" else "locked")
+			local ok = cash >= nextCost; if ok then anyAffordable = true end
+			applyBtnState(tmpCtaGrad, tmpCtaLbl, string.format("TEMPER LV.%d — $%s", tmpLvl + 1, GameConfig.FormatNumber(nextCost)), if ok then "buy" else "locked")
 		end
 	end
 	upgradesDot.Visible = anyAffordable
 
-	-- === WORLD TRAVEL WINDOW ===
-	worldTotalWinsLbl.Text = string.format("Lifetime TotalWins: %s", GameConfig.FormatNumber(totalWins))
-	-- World 1
+	-- World Travel
+	worldTotalWinsLbl.Text = string.format("TotalWins: %s", GameConfig.FormatNumber(totalWins))
 	local c1 = worldCards[1]
 	c1.ReqLbl.Text = "Starter World · Always Unlocked"
-	if curWorld == 1 then
-		c1.StatusLbl.Text = "CURRENT WORLD"
-		applyBtnState(c1.TravelGrad, c1.TravelLbl, "CURRENT WORLD", "owned")
-	else
-		c1.StatusLbl.Text = "UNLOCKED"
-		applyBtnState(c1.TravelGrad, c1.TravelLbl, "TRAVEL TO W1", "buy")
-	end
-	-- World 2
+	if curWorld == 1 then c1.StatusLbl.Text = "CURRENT WORLD"; applyBtnState(c1.TravelGrad, c1.TravelLbl, "CURRENT WORLD", "owned")
+	else c1.StatusLbl.Text = "UNLOCKED"; applyBtnState(c1.TravelGrad, c1.TravelLbl, "TRAVEL TO W1", "buy") end
+
 	local c2 = worldCards[2]
 	local w2Req = WorldConfig.Worlds[2].RequiredTotalWins
 	c2.ReqLbl.Text = string.format("Unlock: %s / %d Lifetime TotalWins\n(Permanent — does not spend Wins)", GameConfig.FormatNumber(totalWins), w2Req)
-	if curWorld == 2 then
-		c2.StatusLbl.Text = "CURRENT WORLD"
-		applyBtnState(c2.TravelGrad, c2.TravelLbl, "CURRENT WORLD", "owned")
-	elseif w2Unlocked then
-		c2.StatusLbl.Text = "UNLOCKED"
-		applyBtnState(c2.TravelGrad, c2.TravelLbl, "TRAVEL NOW!", "buy")
-	else
-		c2.StatusLbl.Text = "LOCKED"
-		applyBtnState(c2.TravelGrad, c2.TravelLbl, string.format("NEED %d TOTALWINS", w2Req), "locked")
-	end
+	if curWorld == 2 then c2.StatusLbl.Text = "CURRENT WORLD"; applyBtnState(c2.TravelGrad, c2.TravelLbl, "CURRENT WORLD", "owned")
+	elseif w2Unlocked then c2.StatusLbl.Text = "UNLOCKED"; applyBtnState(c2.TravelGrad, c2.TravelLbl, "TRAVEL NOW!", "buy")
+	else c2.StatusLbl.Text = "LOCKED"; applyBtnState(c2.TravelGrad, c2.TravelLbl, string.format("NEED %d WINS", w2Req), "locked") end
 
-	-- === REBIRTH WINDOW ===
-	local reqStr = GameConfig.GetRebirthStrengthCost(rebs)
-	local reqWins = GameConfig.GetRebirthWinsCost(rebs)
+	-- Rebirth
+	local reqStr, reqWins = GameConfig.GetRebirthStrengthCost(rebs), GameConfig.GetRebirthWinsCost(rebs)
 	local nextM = GameConfig.GetRebirthMultiplier(rebs + 1)
 	local canReb = (str >= reqStr and wins >= reqWins)
-
 	rebCountLbl.Text = string.format("Rebirths: %d", rebs)
 	curBoostVal.Text = string.format("%.2fx", curMult)
-	nextBoostHdr.Text = string.format("NEXT REBIRTH (#%d)", rebs + 1)
+	nextBoostHdr.Text = string.format("NEXT (#%d)", rebs + 1)
 	nextBoostVal.Text = string.format("%.2fx", nextM)
 	reqStrLbl.Text = string.format("STR: %s / %s", GameConfig.FormatNumber(str), GameConfig.FormatNumber(reqStr))
 	reqWinsLbl.Text = string.format("WINS: %s / %s", GameConfig.FormatNumber(wins), GameConfig.FormatNumber(reqWins))
@@ -984,6 +1253,18 @@ local function refreshAll()
 	applyBtnState(rebCtaGrad, rebCtaLbl, if canReb then "REBIRTH NOW!" else "REQUIREMENTS NOT MET", if canReb then "buy" else "locked")
 end
 
+updateResponsiveLayout()
+gui:GetAttributeChangedSignal("QATestViewport"):Connect(updateResponsiveLayout)
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveLayout)
+end
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	updateResponsiveLayout()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateResponsiveLayout)
+	end
+end)
+
 for _, attr in ipairs({
 	"Strength", "Cash", "Wins", "TotalWins", "Rebirths", "CurrentWorld", "World2Unlocked",
 	"GlovesLevel", "MultiplierLevel", "World2EquipLevel", "ForgeTemperingLevel",
@@ -991,17 +1272,15 @@ for _, attr in ipairs({
 }) do
 	localPlayer:GetAttributeChangedSignal(attr):Connect(refreshAll)
 end
-refreshAll()
 
--- === 11. SERVER FEEDBACK HANDLER ===
 FeedbackEvent.OnClientEvent:Connect(function(payload)
 	if type(payload) ~= "table" then return end
 	if payload.Kind == "ArmEvolved" and payload.PlayerUserId == localPlayer.UserId then
-		showBanner(string.format("ARM EVOLVED! Tier %d — %s (%s)", payload.TierId, payload.TierName, payload.Subtitle), payload.AccentColor or Color3.fromRGB(48, 224, 255), 3.6)
+		showBanner(string.format("ARM EVOLVED! Tier %d — %s", payload.TierId, payload.TierName), payload.AccentColor or Color3.fromRGB(48, 224, 255), 3.4)
 	elseif payload.Kind == "WallLocked" then
-		showBanner(string.format("Need %s Strength to smash %s!", GameConfig.FormatNumber(payload.RequiredStrength), payload.WallName), Color3.fromRGB(224, 62, 68), 2.4)
+		showBanner(string.format("Need %s Strength for %s!", GameConfig.FormatNumber(payload.RequiredStrength), payload.WallName), Color3.fromRGB(224, 62, 68), 2.4)
 	elseif payload.Kind == "WallReward" then
-		showBanner(string.format("%s Smashed! +$%s Cash  +%d Win", payload.WallName, GameConfig.FormatNumber(payload.CashReward), payload.WinsReward), Color3.fromRGB(48, 198, 86), 2.6)
+		showBanner(string.format("%s Smashed! +$%s Cash +%d Win", payload.WallName, GameConfig.FormatNumber(payload.CashReward), payload.WinsReward), Color3.fromRGB(48, 198, 86), 2.6)
 	elseif payload.Kind == "UpgradePurchased" then
 		playUiSound(GameConfig.Sounds.UpgradeBuy, 0.75)
 		showBanner(string.format("%s Upgraded (Lv.%d)!", payload.UpgradeName, payload.NewLevel), Color3.fromRGB(98, 214, 48), 2.4)
@@ -1009,10 +1288,9 @@ FeedbackEvent.OnClientEvent:Connect(function(payload)
 		showBanner(tostring(payload.Reason or "Cannot purchase!"), Color3.fromRGB(224, 62, 68), 2.0)
 	elseif payload.Kind == "WorldUnlocked" then
 		playUiSound(GameConfig.Sounds.ArmEvolve, 0.85)
-		showBanner(string.format("WORLD UNLOCKED! %s is now open in WORLDS!", tostring(payload.WorldName)), Color3.fromRGB(255, 166, 48), 3.6)
+		showBanner(string.format("WORLD UNLOCKED! %s is now open!", tostring(payload.WorldName)), Color3.fromRGB(255, 166, 48), 3.6)
 	elseif payload.Kind == "WorldTraveled" then
-		closeAllWindows()
-		playUiSound(GameConfig.Sounds.UpgradeBuy, 0.75)
+		closeAllWindows(); playUiSound(GameConfig.Sounds.UpgradeBuy, 0.75)
 		showBanner(string.format("Arrived at %s (+%d Base STR)!", tostring(payload.WorldName), payload.BaseStrengthPerPunch or 1), Color3.fromRGB(48, 206, 132), 2.8)
 	elseif payload.Kind == "WorldLocked" then
 		showBanner(string.format("Need %d Lifetime TotalWins for %s!", payload.RequiredTotalWins or 150, tostring(payload.WorldName)), Color3.fromRGB(224, 62, 68), 2.4)
@@ -1020,8 +1298,7 @@ FeedbackEvent.OnClientEvent:Connect(function(payload)
 		closeAllWindows()
 		sucTitleLbl.Text = string.format("REBIRTH #%d COMPLETE!", payload.Rebirths or 1)
 		sucMultLbl.Text = string.format("%.2fx", payload.RebirthMultiplier or 1.65)
-		dim.Visible = true
-		sucRoot.Visible = true
+		dim.Visible = true; sucRoot.Visible = true
 		playUiSound(GameConfig.Sounds.ArmEvolve, 0.85)
 	elseif payload.Kind == "RebirthDenied" then
 		showBanner(tostring(payload.Reason or "Cannot Rebirth yet!"), Color3.fromRGB(224, 62, 68), 2.4)
