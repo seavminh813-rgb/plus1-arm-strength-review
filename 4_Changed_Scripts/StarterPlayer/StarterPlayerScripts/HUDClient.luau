@@ -506,7 +506,7 @@ local worldBody = K.frame(worldRoot, "Body", 0, 0, 0, 0, K.WHITE, {
 local worldPopScale = K.new("UIScale", worldBody, { Name = "Pop" }) :: UIScale
 
 local worldBack = K.card(worldBody, "Back", 0, 0, 0, 0, 24, EMERALD, 90); worldBack.Size = UDim2.fromScale(1, 1); worldBack.ZIndex = 25
-K.text(worldBody, "Title", "WORLD TRAVEL", 16, 8, 250, 44, 32, { ZIndex = 28 }, { shadow = true })
+local worldTitleLbl = K.text(worldBody, "Title", "WORLD TRAVEL", 16, 8, 250, 44, 32, { ZIndex = 28 }, { shadow = true })
 local worldTotalWinsLbl = K.text(worldBody, "TotalWinsInfo", "TotalWins: 0", 0, 14, 0, 28, 16, {
 	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -68, 0, 14), Size = UDim2.fromOffset(200, 28),
 	TextColor3 = K.rgb("FFE256"), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 28,
@@ -997,6 +997,40 @@ local function updateResponsiveLayout()
 	end
 
 	rootScale.Scale = scale
+	if not isQA then
+		stage.Size = UDim2.fromScale(1 / scale, 1 / scale)
+	else
+		stage.Size = UDim2.fromOffset(vp.X / scale, vp.Y / scale)
+	end
+
+	-- Portrait World Travel Header: move TotalWins cleanly underneath title (zero overlap!)
+	if isPortrait then
+		worldTitleLbl.Position = UDim2.fromOffset(16, 4)
+		worldTitleLbl.Size = UDim2.fromOffset(270, 32)
+		worldTitleLbl.TextSize = 26
+		local wSh = worldBody:FindFirstChild("TitleShadow") :: TextLabel?
+		if wSh then wSh.Position = UDim2.fromOffset(16, 6); wSh.Size = UDim2.fromOffset(270, 32); wSh.TextSize = 26 end
+		worldTotalWinsLbl.AnchorPoint = Vector2.new(0, 0)
+		worldTotalWinsLbl.Position = UDim2.fromOffset(16, 36)
+		worldTotalWinsLbl.Size = UDim2.fromOffset(270, 22)
+		worldTotalWinsLbl.TextXAlignment = Enum.TextXAlignment.Left
+		worldTotalWinsLbl.TextSize = 15
+		worldPanel.Position = UDim2.fromOffset(12, 64)
+		worldPanel.Size = UDim2.new(1, -24, 1, -76)
+	else
+		worldTitleLbl.Position = UDim2.fromOffset(16, 8)
+		worldTitleLbl.Size = UDim2.fromOffset(250, 44)
+		worldTitleLbl.TextSize = 32
+		local wSh = worldBody:FindFirstChild("TitleShadow") :: TextLabel?
+		if wSh then wSh.Position = UDim2.fromOffset(16, 10); wSh.Size = UDim2.fromOffset(250, 44); wSh.TextSize = 32 end
+		worldTotalWinsLbl.AnchorPoint = Vector2.new(1, 0)
+		worldTotalWinsLbl.Position = UDim2.new(1, -68, 0, 14)
+		worldTotalWinsLbl.Size = UDim2.fromOffset(200, 28)
+		worldTotalWinsLbl.TextXAlignment = Enum.TextXAlignment.Right
+		worldTotalWinsLbl.TextSize = 16
+		worldPanel.Position = UDim2.fromOffset(12, 60)
+		worldPanel.Size = UDim2.new(1, -24, 1, -72)
+	end
 
 	local availW = (vp.X / scale) * 0.94
 	local availH = (vp.Y / scale) * 0.92
