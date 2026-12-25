@@ -89,6 +89,12 @@ All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
 | Native Studio Device Emulator | **BLOCKED (Tool Limitation)** | **BLOCKED** | Studio MCP has no Device Emulator resolution API |
 | Figma Phase 6A.2 Updates | **BLOCKED (Rate Limit)** | **BLOCKED** | Figma Starter plan MCP tool call limit (`mcp_rate_limit_paywall`) |
 
+### Phase 6A.2 Final Polish Fixes Verified Live
+- **Phone Portrait World Travel Header Fixed (`12_Phone_Portrait_390x844_WorldTravel.jpg`):** Moved `TotalWins` cleanly underneath `"WORLD TRAVEL"` (`Title=26px`, synced `TitleShadow=26px`, `TotalWinsY=36px`, zero overlap: `TitleBottom=134 <= TotalWinsTop=134`).
+- **Desktop Left-Rail Cropping Bug Fixed (`15_Desktop_Regression_HUD.jpg`):** Root cause was `UIScale` (`>1.0`) scaling a center-anchored `Size=(1,1)` `ResponsiveStage` past viewport bounds. Fixed via `stage.Size = UDim2.fromScale(1 / scale, 1 / scale)` so `DesktopStagePos=(0.0,0.0)` and `StatsX=14.6px`, `ActionX=14.6px` (`LeftCropped=false`).
+- **All 3 Mobile Menus Verified Scrolling + Close Button (`50×50px`):** `Window_Upgrades` (`CanvasY=408`), `Window_WorldTravel` (`CanvasY=558 / WinY=456`), `Window_Rebirth` (`CanvasY=492 / WinY=462`).
+- **Native Studio Device Emulator Attempted → Confirmed `BLOCKED`:** Inspected `list_plugin_guis`, `list_plugin_actions`, `capture_plugin_gui`, and `open_plugin` (`DeviceEmulation / Toggle`): toggle is disabled in Play mode and its `Standalone` toolbar GUI is not readable via `capture_plugin_gui`/`execute_luau`.
+
 ### Phase 6A.2 Live Screenshots Published
 - `2_Roblox_Screenshots/10_Phone_Portrait_390x844_HUD.jpg`
 - `2_Roblox_Screenshots/11_Phone_Portrait_390x844_Upgrades.jpg`
