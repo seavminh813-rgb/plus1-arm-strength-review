@@ -1,5 +1,5 @@
 --!strict
--- Centralized configuration for +1 Arm Strength (Phase 4A — Approved Economy, Rebirth & Schema v3)
+-- Centralized configuration for +1 Arm Strength (Phase 5D/6A.1 — Approved Economy, World 2 Sinks, Rebirth & Schema v4)
 -- Single source of truth shared by Server and Client (never duplicate formulas in GUI!).
 
 local GameConfig = {}
