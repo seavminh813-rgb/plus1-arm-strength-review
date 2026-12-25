@@ -68,7 +68,31 @@ All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
 - **Live Isolated DataStore Test (`ArmStrength_PersistenceTest_Isolated_v1`):** **7/7 PASS** (Schema v4 save, uncached read-back, session locking, session release, cross-session reconnect, live v3→v4 migration, cleanup verified `NIL`).
 - **Live Server & UI Integration Tests:** All **PASS** with **0 console errors**.
 
-### Honest Remaining Limitations
-1. **Figma Starter Plan MCP Rate Limit:** Updating the two Figma phone text frames (`2:38`, `2:75`) and exporting `8_Tablet_1024x768` hit the Figma Starter plan MCP tool call limit (`mcp_rate_limit_paywall`). The Roblox `HUDClient` implementation itself is 100% fixed; the two Figma text layers can be edited manually to `Tier 2 · Enhanced` and `W2 · R1 (1.65x)` if desired.
-2. **Roblox Studio Device Emulator:** Roblox Studio MCP does not expose a Device Emulator resolution-switch API, so live Play-mode captures are desktop viewport (`1623×812`). Manual Device Emulator steps: **Play → Test tab → Device Emulator → select iPhone 14 Portrait (390×844), Landscape (844×390), and iPad (1024×768)** to visually confirm the compact `W1 · R0 (1.00x)` header and touch targets.
-3. **Physical World 2 Map:** Not built yet (scheduled for Phase 6B).
+## F. Phase 6A.2 — Complete Mobile UI Overhaul & Automated 4-Resolution QA
+### What Was Wrong With Old Mobile UI
+- Phone Portrait (`390×844`) & Landscape (`844×390`) reused the 7-row vertical desktop left stack, overlapping the bottom-left thumbstick zone; `PUNCH!` sat on top of Roblox's bottom-right Jump button; Windows scaled down to `0.50x` causing tiny `7.5px` text and `<30px` tap targets.
+
+### What Changed in Roblox (`StarterPlayerScripts/HUDClient.luau`, Backup `Phase6A2_PreMobileUI_Backup` = 11 total)
+1. **Decoupled `StatsStack` & `ActionDock`** inside `ResponsiveStage` with 4 dedicated layout families (`PhonePortrait`, `PhoneLandscape`, `Tablet`, `Desktop`).
+2. **Phone Portrait (`390×844`):** Compact top header (`Tier 1 · Beginner | W1 · R0 (1.00x)`), horizontal 3-stat bar under header (100% clear bottom-left joystick), right-edge 4-button mini-dock (`46px` tall), `PUNCH!` positioned strictly above the bottom-right Jump button (`y = -162`), and full-size `368×560` **ScrollingFrame** 1-column mobile menus (`~1.0x` scale, `>=14px` text, `>=48px` buttons).
+3. **Phone Landscape (`844×390`):** Top-left horizontal 3-stat strip, compact center header, top-right 2×2 action grid (`44px` buttons), `PUNCH!` positioned left of Jump (`x = -148`), wide open center gameplay view, and `660×344` scrolling menus.
+4. **Tablet (`1024×768`):** Dedicated balanced tablet proportions (`420×86` header, `186px` left rail, `PUNCH!` clear of Jump).
+5. **Desktop (`1690×785`):** 100% regression-tested and preserved.
+
+### Automated 4-Resolution Play-Mode QA Results (0 Console Errors)
+| Resolution | Test Type | Result | Measured Checks |
+| :--- | :--- | :---: | :--- |
+| Desktop `1690×785` | **Actual Native Play Mode** | **PASS** | Header non-overlap, bounds, all 3 windows + Close buttons |
+| Tablet `1024×768` | **Simulated Play-Mode Viewport** | **PASS** | Header, bounds, taps `>=44px`, joystick & jump clearance, windows |
+| Phone Landscape `844×390` | **Simulated Play-Mode Viewport** | **PASS** | Header, bounds, taps `>=44px`, joystick & jump clearance, scrolling menus |
+| Phone Portrait `390×844` | **Simulated Play-Mode Viewport** | **PASS** | Header, bounds, taps `>=46px`, joystick & jump clearance, 1-col scrolling menus |
+| Native Studio Device Emulator | **BLOCKED (Tool Limitation)** | **BLOCKED** | Studio MCP has no Device Emulator resolution API |
+| Figma Phase 6A.2 Updates | **BLOCKED (Rate Limit)** | **BLOCKED** | Figma Starter plan MCP tool call limit (`mcp_rate_limit_paywall`) |
+
+### Phase 6A.2 Live Screenshots Published
+- `2_Roblox_Screenshots/10_Phone_Portrait_390x844_HUD.jpg`
+- `2_Roblox_Screenshots/11_Phone_Portrait_390x844_Upgrades.jpg`
+- `2_Roblox_Screenshots/12_Phone_Portrait_390x844_WorldTravel.jpg`
+- `2_Roblox_Screenshots/13_Phone_Landscape_844x390_HUD.jpg`
+- `2_Roblox_Screenshots/14_Tablet_1024x768_HUD.jpg`
+- `2_Roblox_Screenshots/15_Desktop_Regression_HUD.jpg`
