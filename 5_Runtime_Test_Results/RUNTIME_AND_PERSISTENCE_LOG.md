@@ -52,6 +52,10 @@ All results below are **actual executed tests** (never simulated or assumed unle
 [PASS] Active Equipment HUD sync: Row1="OWNED", Row2="$120.0K" (lime affordable)
 [PASS] Active Forge Tempering Lv2 HUD sync: Dmg="+16% → +24%", Cash="+10% → +15%"
 [PASS] Live DataStore session-lock kick verified in Play mode when a competing session attempted to claim an active lease
+[PASS] Phase 6A.2 Automated Layout QA — Desktop Native (1690x785): 0 issues
+[PASS] Phase 6A.2 Automated Layout QA — Tablet (1024x768, Sim Viewport): 0 issues
+[PASS] Phase 6A.2 Automated Layout QA — Phone Landscape (844x390, Sim Viewport): 0 issues
+[PASS] Phase 6A.2 Automated Layout QA — Phone Portrait (390x844, Sim Viewport): 0 issues
 ```
 
 ## 5. Studio Console Output (Live Play Mode)
