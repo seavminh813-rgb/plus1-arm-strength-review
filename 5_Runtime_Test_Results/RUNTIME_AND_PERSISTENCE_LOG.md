@@ -36,15 +36,22 @@ All results below are **actual executed tests** (never simulated or assumed unle
 [PASS] WallService sole wall break awards +$25, +1 Win, +1 TotalWins once (Cash+25 Wins+1 TW+1)
 ```
 
-## 4. Phase 6A Live UI & Remote Integration Tests (Play Mode)
+## 4. Phase 6A & 6A.1 Live UI, QA & Remote Integration Tests (Play Mode)
 ```text
 [PASS] ArmStrengthHUD mounted (ArmStrengthHUD)
 [PASS] All 5 core UI containers present (Evo, StatsStack, Upgrades, WorldTravel, Rebirth)
 [PASS] Upgrades has all 4 tabs (Core, World 2, Equipment, Tempering) (4 tab pages)
 [PASS] World Travel shows Lifetime TotalWins separately (Lifetime TotalWins: 0)
 [PASS] HUD stays within viewport bounds (VP=1623x812 EvoEnd=1055,106 StackEnd=229,611)
+[PASS] Phase 6A.1 Phone/Compact Header No Overlap (hdrRight=798 <= metaLeft=807)
+[PASS] Phase 6A.1 Auto-Train non-duplicated copy: "Interval: 0.75s · Permanent unlock (kept across Rebirths)"
+[PASS] PurchaseUpgrade:FireServer("Gloves") with $0 Cash -> ToastBanner: "Need $60 Cash!"
 [PASS] RequestWorldTravel:FireServer(2) while locked -> ToastBanner: "Need 150 Lifetime TotalWins for Volcanic Foundry!"
 [PASS] PurchaseUpgrade:FireServer("World2Equip") while locked -> ToastBanner: "Unlock Volcanic Foundry first!"
+[PASS] Active W2 HUD sync: Header="W2: Volcanic Foundry · R1 (1.65x)", W2Status="CURRENT WORLD"
+[PASS] Active Equipment HUD sync: Row1="OWNED", Row2="$120.0K" (lime affordable)
+[PASS] Active Forge Tempering Lv2 HUD sync: Dmg="+16% → +24%", Cash="+10% → +15%"
+[PASS] Live DataStore session-lock kick verified in Play mode when a competing session attempted to claim an active lease
 ```
 
 ## 5. Studio Console Output (Live Play Mode)
