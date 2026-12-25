@@ -1,9 +1,9 @@
 --!strict
--- Single source of truth for player progression & DataStore persistence (Schema v3).
+-- Single source of truth for player progression & DataStore persistence (Schema v4).
 -- Implements fwjelaa-datastore-safety & roblox-datastore-safety:
 --   * UpdateAsync with 180s session lease & token fencing (zero SetAsync)
 --   * Distinct ready / locked / failed / memory_only outcomes (failed never saves)
---   * Deterministic ordered MIGRATIONS (v1 -> v2 -> v3: migrates Wins -> TotalWins)
+--   * Deterministic ordered MIGRATIONS (v1 -> v2 -> v3 -> v4: TotalWins, W2Equip, ForgeTempering)
 --   * Per-player transaction guard (RunTransaction) for atomic multi-field mutations
 --   * DataStore request budget check before non-urgent autosaves
 --   * Staggered dirty-gated autosaves, PlayerRemoving release-save, parallel BindToClose
