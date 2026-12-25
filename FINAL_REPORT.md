@@ -1,0 +1,67 @@
+# +1 ARM STRENGTH — CHATGPT REVIEW HANDOFF PACKAGE
+**Project:** `+1 arm strengh` (Roblox Place ID `99830697594075`, Universe ID `10793273775`)
+**Completed Milestones:** Phases 1–4B (MVP, Arena Polish, 5-Phase R15/R6 Punch, Rebirth Backend & UI), Phase 5A (Multi-World Architecture), Phase 5B (Expandable Training & Challenge Framework), Phase 5C (Reward Hardening & Economy Audit), Phase 5D (World 2 Economy, Equipment, Forge Tempering & Schema v4 + Live DataStore Verification), **Phase 6A (Figma Design System + Roblox UI Implementation)**.
+
+---
+
+## A. Figma Designs & Direct Frame Links
+- **Primary Phase 6A Figma Project:** https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO
+- **Design System Reference (Rebirth UI):** https://www.figma.com/design/qqsUEX7KqVMkYl3TzG2wFU
+
+> **Sharing Note:** Figma's MCP API cannot toggle public link permissions programmatically. If you want to open the live Figma URLs directly, the creator should click **Share → Anyone with the link can view** in Figma. To guarantee immediate inspection without link permissions, **7 full-resolution PNG exports** are included directly in `1_Figma_Exports/`.
+
+| Frame | Direct Figma Link | Exported PNG in Package |
+| :--- | :--- | :--- |
+| World 2 Upgrades (Desktop) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=1-35 | `1_Figma_Exports/01_World2_Upgrades_Desktop.png` |
+| World Travel (Desktop) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=1-79 | `1_Figma_Exports/02_World_Travel_Desktop.png` |
+| Foundry Equipment (Desktop) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=1-113 | `1_Figma_Exports/03_Foundry_Equipment_Desktop.png` |
+| Forge Tempering (Desktop) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=1-167 | `1_Figma_Exports/04_Forge_Tempering_Desktop.png` |
+| Progression HUD (Desktop 1280×720) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=2-2 | `1_Figma_Exports/05_Progression_HUD_Desktop.png` |
+| Phone Portrait (390×844) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=2-38 | `1_Figma_Exports/06_Phone_Portrait_390x844.png` |
+| Phone Landscape (844×390) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=2-75 | `1_Figma_Exports/07_Phone_Landscape_844x390.png` |
+| Tablet (1024×768) | https://www.figma.com/design/LAyGcLJdBQG9t4R0tnVEvO?node-id=2-110 | *(Not exported — hit Figma Starter MCP call limit on the 8th export; frame exists in Figma)* |
+
+---
+
+## B. Live Roblox Studio Play-Mode Screenshots (`2_Roblox_Screenshots/` & `3_Before_After/`)
+All screenshots were captured from the **running game in Play mode** (`Client` DataModel), not Edit mode:
+1. `01_Player_HUD_Desktop.jpg` — Normal player third-person view with Progression HUD (`EvolutionProgress` + `W1: Meadow Plaza · R0 (1.00x)` + Strength / Spendable Wins / Cash / `UPGRADES` / `WORLDS (W1)` / `REBIRTH` / `AUTO`).
+2. `02_Upgrades_Core_Tab.jpg` — Tabbed Upgrades Window (`Core` tab: Training Gloves Lv1–5, Strength Multiplier Lv1–5, Auto-Train).
+3. `03_Upgrades_World2_Tab.jpg` — Tabbed Upgrades Window (`World 2` tab: Forged Gloves Lv6–10, Foundry Multiplier Lv6–10, W2 lock status).
+4. `04_Upgrades_Equipment_Tab.jpg` — Tabbed Upgrades Window (`Equipment` tab: Volcanic Dumbbell, Magma Pull-Up Bar, Core Press Machine).
+5. `05_Upgrades_Tempering_Tab.jpg` — Tabbed Upgrades Window (`Tempering` tab: Permanent Forge Tempering Lv1–5 pip meter, Wall Damage & Cash comparison boxes).
+6. `06_World_Travel_Menu.jpg` — World Travel Window (`World 1: Meadow Plaza` vs `World 2: Volcanic Foundry`, showing `Lifetime TotalWins` separately from spendable `Wins`).
+7. `07_Rebirth_Menu.jpg` — Rebirth Window (Current vs Next multiplier, STR/Wins requirements, Reset vs Kept Forever columns).
+8. `3_Before_After/` — Side-by-side Phase 1 MVP (`01_BEFORE_Phase1_MVP_HUD_and_Arena.jpg`) vs Phase 6A (`02_AFTER_Phase6A_HUD_and_Arena.jpg`).
+
+> **Mobile Capture Limitation:** Roblox Studio MCP does not expose a Device Emulator resolution-switch API, so live Play-mode captures are at desktop viewport (`1623×812`). Responsive layouts for Phone Portrait (`390×844`) and Phone Landscape (`844×390`) are exported in `1_Figma_Exports/` and implemented in `HUDClient.updateResponsiveLayout()`.
+
+---
+
+## C. Code & System Architecture (`4_Changed_Scripts/`)
+All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
+- **Shared Configs (`ReplicatedStorage/Modules/`):** `GameConfig.luau`, `WorldConfig.luau`, `TrainingActivityConfig.luau`, `ChallengeConfig.luau`, `ShopUIKit.luau`.
+- **Server Services (`ServerScriptService/`):** `GameServer.luau`, `PlayerDataService.luau` (Schema v4, **sole DataStore writer**), `WorldService.luau`, `TrainingService.luau`, `WallService.luau` (**sole wall damage/reward authority**), `ChallengeService.luau`, `UpgradeService.luau`.
+- **Client UI (`StarterPlayer/StarterPlayerScripts/`):** `HUDClient.luau`.
+
+### How the Systems Communicate
+1. **Single DataStore Writer:** `PlayerDataService` (Schema v4, `UpdateAsync` with 180s lease + token fencing, ordered `MIGRATIONS[1..3]`, `RunTransaction` lock) replicates read-only attributes (`Strength`, `Cash`, `Wins`, `TotalWins`, `Rebirths`, `CurrentWorld`, `World2Unlocked`, `GlovesLevel`, `MultiplierLevel`, `World2EquipLevel`, `ForgeTemperingLevel`, `AutoTrainUnlocked`, `AutoTrainEnabled`) to the client.
+2. **Server-Authoritative Remotes:** `HUDClient` never mutates stats or calculates authoritative payouts; it fires `PurchaseUpgrade`, `ToggleAutoTrain`, `RequestRebirth`, and `RequestWorldTravel`, and reacts to `FeedbackEvent` (`UpgradePurchased`, `UpgradeDenied`, `WorldUnlocked`, `WorldTraveled`, `WorldLocked`, `RebirthSuccess`, `RebirthDenied`, `WallReward`, `ArmEvolved`).
+3. **Zero Duplication:** `TrainingService` handles both World 1/2 dummies and future equipment (`Dumbbell`, `PullUpBar`, `WeightMachine`); `WallService` is the sole wall-damage/reward authority; `ChallengeService` explicitly rejects `BreakableWall` so wall rewards can never double-pay.
+4. **Backups Preserved:** All **9 backups** remain intact in `ServerStorage` (`Phase1_Backup` through `Phase6A_PreUI_Backup`).
+
+---
+
+## D. Blender Deliverables
+- **Not applicable for Phases 5A–6A** (systems & UI phases only; no Blender models were created or modified).
+
+---
+
+## E. Runtime Test Results & Remaining Limitations (`5_Runtime_Test_Results/`)
+- **Live Isolated DataStore Test (`ArmStrength_PersistenceTest_Isolated_v1`):** **7/7 PASS** (Schema v4 save, uncached read-back, session locking, session release, cross-session reconnect, live v3→v4 migration, cleanup verified `NIL`).
+- **Live Server & UI Integration Tests:** All **PASS** with **0 console errors**.
+- **Honest Remaining Limitations:**
+  1. Physical **World 2 — Volcanic Foundry** map is not built yet (scheduled for Phase 6B).
+  2. Studio Device Emulator screenshots for Phone Portrait / Phone Landscape require manual toggle in Studio.
+  3. Figma `8_Tablet_1024x768` PNG export hit the Figma Starter MCP rate limit (frame exists in Figma at `node-id=2-110`).
+  4. No video/GIF recorder is exposed via Studio MCP; static Play-mode captures + exact runtime logs are provided instead.
