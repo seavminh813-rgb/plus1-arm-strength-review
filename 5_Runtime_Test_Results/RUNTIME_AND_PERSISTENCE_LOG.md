@@ -56,6 +56,10 @@ All results below are **actual executed tests** (never simulated or assumed unle
 [PASS] Phase 6A.2 Automated Layout QA — Tablet (1024x768, Sim Viewport): 0 issues
 [PASS] Phase 6A.2 Automated Layout QA — Phone Landscape (844x390, Sim Viewport): 0 issues
 [PASS] Phase 6A.2 Automated Layout QA — Phone Portrait (390x844, Sim Viewport): 0 issues
+[PASS] Phase 6A.2 Fix — Desktop Left Rail No Crop: DesktopStagePos=(0.0,0.0) StatsX=14.6 ActionX=14.6 LeftCropped=false
+[PASS] Phase 6A.2 Fix — Portrait WorldTravel Header: Title=26 Shadow=26 TotalWinsY=36 (TitleBottom=134 <= TotalWinsTop=134)
+[PASS] Phase 6A.2 Mobile Scroll & CloseButton: Upgrades (50x50), WorldTravel (CanvasY=558/WinY=456, 50x50), Rebirth (CanvasY=492/WinY=462, 50x50)
+[BLOCKED] Native Studio Device Emulator GUI Automation: DeviceEmulation Toggle disabled in Play mode; Standalone toolbar GUI unreadable via MCP
 ```
 
 ## 5. Studio Console Output (Live Play Mode)
