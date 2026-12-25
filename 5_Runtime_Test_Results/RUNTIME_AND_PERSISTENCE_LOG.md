@@ -1,4 +1,4 @@
-# +1 Arm Strength — Runtime Test Results & Live Persistence Log (Phases 5A–6A)
+# +1 Arm Strength — Runtime Test Results & Live Persistence Log (Phases 5A–6B)
 
 All results below are **actual executed tests** (never simulated or assumed unless explicitly labelled as economy simulation).
 
@@ -76,3 +76,45 @@ Temper Lv2 (+16% dmg, +10% cash) | R=8 | Earned=$ 5,979,510 Rem=$  751,980 | STR
 Temper Lv3 (+24% dmg, +15% cash) | R=8 | Earned=$ 6,262,835 Rem=$  877,439 | STR=80,799,569 | R1=2.3m .. R8=37.5m
 Temper Lv5 (+40% dmg, +25% cash) | R=8 | Earned=$ 6,858,628 Rem=$  271,077 | STR=87,558,888 | R1=2.1m .. R8=37.1m
 ```
+
+---
+
+## 7. Phase 6B — Quests, Achievements, Daily Rewards & Live Schema v5 DataStore Tests (Actual Executed Play-Mode Runs)
+
+### 7A. Live Client → Server Remote & Anti-Exploit Tests (Running `GameServer`)
+```text
+[PASS] C01-C04 LIVE CLIENT->SERVER REMOTES OK | dummyId=Dummy_3 | STR 0->1 | D_Train20 0->1 | FakeClaimsBlocked Cash=0 | Feedback=TrainHit:1, RetentionDenied:Quest not completed yet!
+[PASS] DAILY_LIVE_TEST_OK | Cash: 0 -> 150 -> 150 | Badge: 1 -> 0 | Feedback: DailyClaimed:Day 1 | RetentionDenied:Already claimed today! Come back tomorrow.
+```
+
+### 7B. Isolated Server-Side, Controllable-Clock Reset & LIVE DataStore Tests (`ArmStrength_PersistenceTest_Isolated_v1`)
+```text
+[PASS] S01_SchemaV4ToV5Migration — Schema=5, retroactive achievements unlocked (A_Str50, A_Str1K, A_Reb1, A_World2)
+[PASS] S02_DailyResetPreservesWeeklyAndAch — Daily reset clean; Weekly=45 & A_Wall1 intact
+[PASS] S03_WeeklyResetPreservesAchievements — Weekly reset clean; A_Wall1 intact
+[PASS] S04_DailyCanClaimDay1 — Day 1 ready
+[PASS] S05_DailySameDayBlocked — Same UTC day blocked
+[PASS] S06_DailyMissedDayContinuation — Missed 4 days -> resumes cleanly at Day 2
+[PASS] S07_DailyCycleWrap7To1 — Day 7 wraps to Day 1
+[PASS] S08_GrantRewardsTotalWinsExactOnce — Wins=150, TotalWins=150, W2 unlocked once
+[PASS] S09_LiveDS_UpdateAsyncWrite — Schema v5 + Lease written to ArmStrength_PersistenceTest_Isolated_v1
+[PASS] S10_LiveDS_SessionLockActive — Second server tokB blocked by active tokA lease
+[PASS] S11_LiveDS_SessionRelease — Lease released cleanly
+[PASS] S12_LiveDS_UncachedReadBack — All Schema v5 Quest/Achievement/Daily fields verified on uncached reconnect read-back!
+[PASS] S13_LiveDS_CleanupVerified — Isolated test key removed (NIL)
+```
+
+### 7C. Phase 6B 4-Resolution UI QA & Studio Console Output
+```text
+[PASS] Desktop Native (1623x754): RewardsButtonVisible=true, RewardsBadge="1", DockAbsPos=(14.6, 341.5), Window_Retention mounted, 0 console errors
+[PASS] PhoneLandscape_844x390 (Sim Viewport) | Win=(673x351) | Close=(51x51) | ScrollY=930/198 | SubHidden=false
+[PASS] Tablet_1024x768 (Sim Viewport)        | Win=(734x520) | Close=(51x51) | ScrollY=930/367 | SubHidden=false
+[PASS] PhonePortrait_390x844 (Sim Viewport)  | Win=(367x558) | Close=(50x50) | ScrollY=909/408 | SubHidden=true
+[BLOCKED] Native Studio Device Emulator: DeviceEmulation Toggle disabled in Play mode; Standalone toolbar GUI unreadable via MCP
+[BLOCKED] Figma Phase 6B Frames: Figma Starter plan MCP call limit (mcp_rate_limit_paywall)
+```
+Studio Console Output:
+```text
+[+1 Arm Strength] Server initialized successfully (Phase 6B Quests, Achievements & Daily Rewards).
+```
+*(0 errors, 0 warnings)*

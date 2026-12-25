@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>+1 Arm Strength — Phase 5–6A Review Package</title>
+<title>+1 Arm Strength — Phase 5–6B Review Package</title>
 <style>
   :root {
     --bg: #0d1322; --panel: #151e34; --card: #1c2742; --border: #2c3b61;
@@ -43,13 +43,13 @@
 <body>
 <header>
   <div class="wrap" style="padding:0 24px;">
-    <h1>+1 Arm Strength — Phase 5–6A Review Package</h1>
-    <p style="margin:0;">Read-only online review hub for independent architecture, UI, economy, and persistence review (Roblox Place ID 99830697594075).</p>
+    <h1>+1 Arm Strength — Phase 5–6B Review Package</h1>
+    <p style="margin:0;">Read-only online review hub for independent architecture, UI, economy, retention, and persistence review (Roblox Place ID 99830697594075).</p>
     <div class="badges">
-      <span class="badge ok">DataStore Persistence: 7/7 LIVE PASS (Schema v4)</span>
+      <span class="badge ok">DataStore Persistence: LIVE PASS (Schema v5)</span>
       <span class="badge ok">Play-Mode Console: 0 Errors</span>
-      <span class="badge">Phase 5A–5D Backend Complete</span>
-      <span class="badge">Phase 6A Figma + Roblox UI Complete</span>
+      <span class="badge ok">Phase 6B: Quests, Achievements &amp; Daily Rewards</span>
+      <span class="badge">12 Studio Backups Preserved</span>
       <span class="badge"><a href="FINAL_REPORT.md">Read FINAL_REPORT.md</a></span>
       <span class="badge"><a href="5_Runtime_Test_Results/RUNTIME_AND_PERSISTENCE_LOG.md">Read Runtime Test Log</a></span>
     </div>
@@ -97,6 +97,16 @@
     <div class="card"><img src="2_Roblox_Screenshots/15_Desktop_Regression_HUD.jpg" alt="Desktop Regression HUD"><div class="card-body"><div class="card-title">15 — Desktop Native Regression HUD (1690×785)</div><div class="card-links"><a href="2_Roblox_Screenshots/15_Desktop_Regression_HUD.jpg">Direct JPG</a></div></div></div>
   </div>
 
+  <h2>2C. Phase 6B — Quests, Achievements &amp; Daily Login Rewards (Live Play-Mode QA)</h2>
+  <p>Server-authoritative Daily &amp; Weekly Quests (<code>QuestConfig</code> / <code>QuestService</code>), 12 Permanent Achievements across 5 categories (<code>AchievementConfig</code> / <code>AchievementService</code>), and 7-Day UTC Daily Login Rewards with no harsh streak-loss penalty (<code>DailyRewardConfig</code> / <code>DailyRewardService</code>), persisted in <strong>PlayerDataService Schema v5</strong> (sole DataStore writer) and surfaced through one compact <code>REWARDS</code> button + 3-tab responsive <code>ShopUIKit</code> window.</p>
+  <div class="grid">
+    <div class="card"><img src="2_Roblox_Screenshots/16_Phase6B_Desktop_Regression.jpg" alt="Phase 6B Desktop HUD"><div class="card-body"><div class="card-title">16 — Phase 6B Desktop HUD (REWARDS Button + Live Badge)</div><div class="card-links"><a href="2_Roblox_Screenshots/16_Phase6B_Desktop_Regression.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/17_Phase6B_Quests_Tab.jpg" alt="Phase 6B Quests Tab"><div class="card-body"><div class="card-title">17 — Rewards Window: Daily &amp; Weekly Quests Tab</div><div class="card-links"><a href="2_Roblox_Screenshots/17_Phase6B_Quests_Tab.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/18_Phase6B_Achievements_Tab.jpg" alt="Phase 6B Achievements Tab"><div class="card-body"><div class="card-title">18 — Rewards Window: Permanent Achievements Tab</div><div class="card-links"><a href="2_Roblox_Screenshots/18_Phase6B_Achievements_Tab.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/19_Phase6B_Daily_Rewards_Tab.jpg" alt="Phase 6B Daily Rewards Tab"><div class="card-body"><div class="card-title">19 — Rewards Window: 7-Day Daily Rewards (Live Day 1 Claimed!)</div><div class="card-links"><a href="2_Roblox_Screenshots/19_Phase6B_Daily_Rewards_Tab.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/20_Phase6B_Phone_Portrait_Rewards.jpg" alt="Phase 6B Phone Portrait Rewards"><div class="card-body"><div class="card-title">20 — Phone Portrait 390×844 Rewards Window (Sim Viewport)</div><div class="card-links"><a href="2_Roblox_Screenshots/20_Phase6B_Phone_Portrait_Rewards.jpg">Direct JPG</a></div></div></div>
+  </div>
+
   <h2>3. Before vs. After Comparison</h2>
   <div class="grid-2">
     <div class="card"><img src="3_Before_After/01_BEFORE_Phase1_MVP_HUD_and_Arena.jpg" alt="Before Phase 1"><div class="card-body"><div class="card-title">BEFORE — Phase 1 MVP Prototype</div><div class="card-links"><a href="3_Before_After/01_BEFORE_Phase1_MVP_HUD_and_Arena.jpg">Direct JPG</a></div></div></div>
@@ -111,25 +121,33 @@
       <tr><td>Phase 5D Economy, Equipment &amp; Tempering (Play Mode)</td><td class="pass">7 / 7 PASS</td><td>World 2 unlock gating, atomic insufficient-Cash rejection, all 3 W2 equipment stations manual &amp; Auto-Train math (+234/+273/+338), Forge Tempering wall damage &amp; Cash boost, Rebirth reset/preserve rules.</td></tr>
       <tr><td>Phase 5C Reward Consistency &amp; Security (Play Mode)</td><td class="pass">6 / 6 PASS</td><td><code>WallService</code> sole wall authority, <code>ChallengeService</code> blocks <code>BreakableWall</code> &amp; duplicate payouts, <code>AddStat("Wins")</code> increments <code>TotalWins</code> once.</td></tr>
       <tr><td>Phase 6A Live UI &amp; Remotes (Play Mode)</td><td class="pass">7 / 7 PASS</td><td>All 5 HUD/menu containers mounted in viewport bounds, <code>RequestWorldTravel(2)</code> &amp; <code>PurchaseUpgrade("World2Equip")</code> server rejections displayed in ToastBanner, <strong>0 console errors</strong>.</td></tr>
+      <tr><td>Phase 6B Retention Backend, Security &amp; Live DataStore (Schema v5)</td><td class="pass">17 / 17 PASS</td><td>Live Client→Server <code>TrainPunch</code> hook + fake/clock-spoof claim rejection, live Day 1 Daily claim (+$150) &amp; same-day duplicate block, controllable-clock Daily/Weekly resets &amp; missed-day continuation, Rebirth permanence, and live <code>ArmStrength_PersistenceTest_Isolated_v1</code> v4→v5 migration, session lock/release, uncached reconnect read-back &amp; <code>NIL</code> cleanup.</td></tr>
+      <tr><td>Phase 6B 4-Resolution UI QA (Rewards Window)</td><td class="pass">4 / 4 PASS</td><td>Desktop Native (1623×754), Tablet (1024×768), Phone Landscape (844×390), and Phone Portrait (390×844) verified in-bounds with scrolling &amp; 50×50 close button. <em>(Native Studio Device Emulator &amp; Figma Starter MCP remain honestly flagged as BLOCKED.)</em></td></tr>
     </tbody>
   </table>
   <p>Full logs &amp; simulation scripts: <a href="5_Runtime_Test_Results/RUNTIME_AND_PERSISTENCE_LOG.md">RUNTIME_AND_PERSISTENCE_LOG.md</a> · <a href="5_Runtime_Test_Results/phase5d_stress_sim.py">phase5d_stress_sim.py</a> · <a href="5_Runtime_Test_Results/phase5c_economy_audit.py">phase5c_economy_audit.py</a></p>
 
-  <h2>5. Live Luau Source Scripts (13 Files)</h2>
+  <h2>5. Live Luau Source Scripts (19 Files)</h2>
   <div class="scripts-grid">
-    <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/GameConfig.luau">GameConfig.luau<span>ReplicatedStorage/Modules — Schema v4, W1/W2 upgrades, Tempering, Rebirth math</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/GameConfig.luau">GameConfig.luau<span>ReplicatedStorage/Modules — Schema v5, ClaimRetentionReward, W1/W2 upgrades, Tempering, Rebirth</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/QuestConfig.luau">QuestConfig.luau<span>ReplicatedStorage/Modules — Phase 6B Daily &amp; Weekly Quests + UTC period keys</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/AchievementConfig.luau">AchievementConfig.luau<span>ReplicatedStorage/Modules — Phase 6B 12 Permanent Achievements (5 categories)</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/DailyRewardConfig.luau">DailyRewardConfig.luau<span>ReplicatedStorage/Modules — Phase 6B 7-Day UTC Daily Rewards (no streak penalty)</span></a>
     <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/WorldConfig.luau">WorldConfig.luau<span>ReplicatedStorage/Modules — World 1 Meadow Plaza &amp; World 2 Volcanic Foundry</span></a>
     <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/TrainingActivityConfig.luau">TrainingActivityConfig.luau<span>ReplicatedStorage/Modules — Expandable dummies, dumbbells, pull-up bars, machines</span></a>
     <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/ChallengeConfig.luau">ChallengeConfig.luau<span>ReplicatedStorage/Modules — Breakable walls, timed trials, bosses</span></a>
     <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/ShopUIKit.luau">ShopUIKit.luau<span>ReplicatedStorage/Modules — folk-pet-sim-ui primitives &amp; tokens</span></a>
-    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/GameServer.luau">GameServer.luau<span>ServerScriptService — Server bootstrap &amp; service wiring</span></a>
-    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/PlayerDataService.luau">PlayerDataService.luau<span>ServerScriptService/Modules — Sole DataStore writer (Schema v4, UpdateAsync, leases)</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/GameServer.luau">GameServer.luau<span>ServerScriptService — Server bootstrap &amp; rate-limited ClaimRetentionReward router</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/PlayerDataService.luau">PlayerDataService.luau<span>ServerScriptService/Modules — Sole DataStore writer (Schema v5, MIGRATIONS[1..4], GrantRewardsInData)</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/QuestService.luau">QuestService.luau<span>ServerScriptService/Modules — Phase 6B Daily/Weekly progress, UTC resets &amp; atomic claims</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/AchievementService.luau">AchievementService.luau<span>ServerScriptService/Modules — Phase 6B permanent milestone tracking &amp; claims</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/DailyRewardService.luau">DailyRewardService.luau<span>ServerScriptService/Modules — Phase 6B server-UTC 7-day login claims (zero client clock trust)</span></a>
     <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/WorldService.luau">WorldService.luau<span>ServerScriptService/Modules — World unlocks, RequestWorldTravel, respawn routing</span></a>
-    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/TrainingService.luau">TrainingService.luau<span>ServerScriptService/Modules — Multi-world training &amp; Auto-Train authority</span></a>
-    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/WallService.luau">WallService.luau<span>ServerScriptService/Modules — Sole wall damage &amp; reward authority</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/TrainingService.luau">TrainingService.luau<span>ServerScriptService/Modules — Multi-world training, Auto-Train &amp; Phase 6B hooks</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/WallService.luau">WallService.luau<span>ServerScriptService/Modules — Sole wall damage/reward authority &amp; Phase 6B hooks</span></a>
     <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/ChallengeService.luau">ChallengeService.luau<span>ServerScriptService/Modules — Pluggable non-wall challenge coordinator</span></a>
-    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/UpgradeService.luau">UpgradeService.luau<span>ServerScriptService/Modules — Atomic purchases, equipment, Forge Tempering, Rebirth</span></a>
-    <a class="script-link" href="4_Changed_Scripts/StarterPlayer/StarterPlayerScripts/HUDClient.luau">HUDClient.luau<span>StarterPlayerScripts — Phase 6A Progression HUD, 4-tab Upgrades, World Travel, Rebirth</span></a>
+    <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/UpgradeService.luau">UpgradeService.luau<span>ServerScriptService/Modules — Atomic purchases, equipment, Tempering, Rebirth &amp; Phase 6B hooks</span></a>
+    <a class="script-link" href="4_Changed_Scripts/StarterPlayer/StarterPlayerScripts/HUDClient.luau">HUDClient.luau<span>StarterPlayerScripts — Phase 6B Responsive HUD + 3-Tab Rewards Window (Quests/Achieve/Daily)</span></a>
   </div>
 </main>
 </body>

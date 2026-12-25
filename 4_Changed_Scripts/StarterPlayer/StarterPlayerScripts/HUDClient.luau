@@ -9,6 +9,7 @@
 
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -19,6 +20,9 @@ local Modules = ReplicatedStorage:WaitForChild("Modules")
 local GameConfig = require(Modules:WaitForChild("GameConfig"))
 local WorldConfig = require(Modules:WaitForChild("WorldConfig"))
 local K = require(Modules:WaitForChild("ShopUIKit"))
+local QuestConfig = require(Modules:WaitForChild("QuestConfig"))
+local AchievementConfig = require(Modules:WaitForChild("AchievementConfig"))
+local DailyRewardConfig = require(Modules:WaitForChild("DailyRewardConfig"))
 
 local RemotesFolder = ReplicatedStorage:WaitForChild(GameConfig.Remotes.FolderName)
 local FeedbackEvent = RemotesFolder:WaitForChild("FeedbackEvent") :: RemoteEvent
@@ -26,6 +30,7 @@ local PurchaseUpgrade = RemotesFolder:WaitForChild("PurchaseUpgrade") :: RemoteE
 local ToggleAutoTrain = RemotesFolder:WaitForChild("ToggleAutoTrain") :: RemoteEvent
 local RequestRebirth = RemotesFolder:WaitForChild("RequestRebirth") :: RemoteEvent
 local RequestWorldTravel = RemotesFolder:WaitForChild("RequestWorldTravel") :: RemoteEvent
+local ClaimRetentionReward = RemotesFolder:WaitForChild("ClaimRetentionReward") :: RemoteEvent
 
 local localPlayer = Players.LocalPlayer
 local playerGui = localPlayer:WaitForChild("PlayerGui")
@@ -202,7 +207,13 @@ rebirthDot.AnchorPoint = Vector2.new(1, 0); rebirthDot.Position = UDim2.new(1, 4
 local autoBtn = K.button(actionDock, "AutoTrainButton", "AUTO: LOCKED", 0, 0, 202, 46, K.GREY, 16)
 autoBtn.LayoutOrder = 4
 
-local actionButtons = { upgradesBtn, worldsBtn, rebirthBtn, autoBtn }
+local rewardsBtn = K.button(actionDock, "RewardsButton", "REWARDS", 0, 0, 202, 48, VIOLET, 18)
+rewardsBtn.LayoutOrder = 5
+local rewardsDot = K.chip(rewardsBtn, "RewardsReadyBadge", "!", 0, -6, 24, 24, K.LIME, 14, 8, { r = 12 })
+rewardsDot.AnchorPoint = Vector2.new(1, 0); rewardsDot.Position = UDim2.new(1, 4, 0, -6); rewardsDot.Visible = false
+local rewardsDotLbl = rewardsDot:FindFirstChild("Label") :: TextLabel
+
+local actionButtons = { upgradesBtn, worldsBtn, rebirthBtn, autoBtn, rewardsBtn }
 
 -- === 4. TOAST / NOTIFICATION BANNER ===
 local banner = K.card(stage, "ToastBanner", 0, 108, 420, 44, 14, { "4CC6FF", "2896F0", "1862C8" })
@@ -644,6 +655,192 @@ local sucMultLbl = K.text(sucBack, "HeroMult", "1.65x", 0, 74, 0, 88, 68, { Size
 K.text(sucBack, "Sub", "Permanent Strength Boost Active!", 0, 174, 0, 28, 18, { Size = UDim2.new(1, 0, 0, 28), TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = K.rgb("E4FF5C"), ZIndex = 39 })
 local sucOkBtn = K.button(sucBack, "AwesomeBtn", "AWESOME!", 0, 0, 240, 54, K.LIME, 22, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -16), ZIndex = 39 })
 
+-- === 8B. PHASE 6B RESPONSIVE RETENTION WINDOW (Quests / Achievements / Daily Rewards) ===
+local retRoot = K.frame(stage, "Window_Retention", 0, 0, 740, 520, K.WHITE, {
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+	BackgroundTransparency = 1, Visible = false, ZIndex = 25,
+})
+local retFitScale = K.new("UIScale", retRoot, { Name = "RetFit" }) :: UIScale
+local retBody = K.frame(retRoot, "Body", 0, 0, 0, 0, K.WHITE, {
+	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 25,
+})
+local retPopScale = K.new("UIScale", retBody, { Name = "Pop" }) :: UIScale
+
+local retBack = K.card(retBody, "Back", 0, 0, 0, 0, 24, VIOLET, 90)
+retBack.Size = UDim2.fromScale(1, 1); retBack.ZIndex = 25
+local retBackGrad = retBack:FindFirstChildOfClass("UIGradient") :: UIGradient
+
+local retTitleLbl = K.text(retBody, "Title", "REWARDS", 16, 8, 220, 44, 34, { ZIndex = 28 }, { shadow = true })
+local retSubLbl = K.text(retBody, "SubInfo", "Quests · Achievements · Daily", 0, 14, 0, 28, 16, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -68, 0, 14), Size = UDim2.fromOffset(250, 28),
+	TextColor3 = K.rgb("FFE256"), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 28,
+})
+local retCloseBtn = K.button(retBody, "CloseButton", "X", 0, 6, 50, 50, K.RED, 26, {
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Rotation = 6, ZIndex = 30,
+})
+
+local retPanel = K.card(retBody, "Panel", 12, 60, 0, 0, 20, K.NAVY)
+retPanel.Size = UDim2.new(1, -24, 1, -72); retPanel.ZIndex = 26
+
+local retTabNames = { "Quests", "Achieve", "Daily" }
+local retTabThemes: { { string } } = {
+	{ "68C6FF", "2B8DF0", "1752B5" },
+	VIOLET,
+	K.GOLD,
+}
+local retTabRail = K.card(retPanel, "TabRail", 10, 10, 0, 46, 12, { "1B384A", "122836", "0B1B26" })
+retTabRail.Size = UDim2.new(1, -20, 0, 46); retTabRail.ZIndex = 27
+local retTabPill = K.card(retTabRail, "ActiveTabPill", 4, 4, 0, 38, 9, K.LIME)
+retTabPill.Size = UDim2.new(1 / 3, -6, 0, 38)
+retTabPill.Position = UDim2.new(0, 4, 0, 4)
+retTabPill.ZIndex = 28
+K.gloss(retTabPill, 9, 0.55, 0.48)
+
+local retScroll = makeScrollBody(retPanel, "RetScroll", 10, 64, 0, 0)
+K.new("UIPadding", retScroll, { PaddingBottom = UDim.new(0, 12), PaddingRight = UDim.new(0, 6) })
+
+local retTabLabels: { TextLabel } = {}
+local retTabPages: { Frame } = {}
+
+local function selectRetTab(idx: number)
+	for i, pg in ipairs(retTabPages) do
+		pg.Visible = (i == idx)
+		retTabLabels[i].TextColor3 = if i == idx then K.WHITE else K.rgb("C8D8EE")
+	end
+	setGradHexes(retBackGrad, retTabThemes[idx])
+	retScroll.CanvasPosition = Vector2.new(0, 0)
+	local targetPos = UDim2.new((idx - 1) / 3, 4, 0, 4)
+	if GuiService.ReducedMotionEnabled then
+		retTabPill.Position = targetPos
+	else
+		TweenService:Create(retTabPill, Motion.TabSlide, { Position = targetPos }):Play()
+	end
+end
+
+for i, tName in ipairs(retTabNames) do
+	local tb = K.new("TextButton", retTabRail, {
+		Name = "RetTab_" .. tName, Text = "", AutoButtonColor = false, BackgroundTransparency = 1,
+		Position = UDim2.new((i - 1) / 3, 2, 0, 4), Size = UDim2.new(1 / 3, -4, 0, 38), ZIndex = 29,
+	}) :: TextButton
+	local lbl = K.text(tb, "Label", tName, 0, 0, 0, 0, 16, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 30 })
+	retTabLabels[i] = lbl
+	local pg = K.frame(retScroll, "RetPage_" .. tName, 0, 0, 0, 0, K.WHITE, {
+		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1, Visible = (i == 1), ZIndex = 27,
+	})
+	K.new("UIListLayout", pg, { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Center })
+	retTabPages[i] = pg
+	tb.Activated:Connect(function() selectRetTab(i) end)
+end
+retTabLabels[1].TextColor3 = K.WHITE
+
+type RetCardRef = {
+	Root: Frame,
+	TitleLbl: TextLabel,
+	DescLbl: TextLabel,
+	ProgFill: Frame?,
+	ProgLbl: TextLabel,
+	RewardLbl: TextLabel,
+	ActionBtn: TextButton,
+	ActionGrad: UIGradient,
+	ActionLbl: TextLabel,
+}
+
+local function formatRewardPair(cash: number, wins: number): string
+	local parts = {}
+	if cash and cash > 0 then table.insert(parts, "+$" .. GameConfig.FormatNumber(cash)) end
+	if wins and wins > 0 then table.insert(parts, "+" .. GameConfig.FormatNumber(wins) .. " Win" .. (if wins == 1 then "" else "s")) end
+	return table.concat(parts, "  ")
+end
+
+local allRetCards: { RetCardRef } = {}
+
+local function createRetCard(parent: Instance, name: string, title: string, desc: string, rewardText: string, hexes: { string }, order: number, hasBar: boolean, onClick: () -> ()): RetCardRef
+	local card = K.card(parent, name, 0, 0, 0, 96, 14, hexes)
+	card.Size = UDim2.new(1, 0, 0, 96)
+	card.LayoutOrder = order
+	card.ZIndex = 28
+
+	local titleLbl = K.text(card, "Title", title, 12, 8, 0, 22, 18, { Size = UDim2.new(1, -148, 0, 22), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 29 })
+	local descLbl = K.text(card, "Desc", desc, 12, 31, 0, 18, 13, { Size = UDim2.new(1, -148, 0, 18), TextColor3 = K.rgb("EEF4FF"), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 29 })
+
+	local progFill: Frame? = nil
+	local progLbl: TextLabel
+	if hasBar then
+		local pBg = K.frame(card, "ProgBg", 12, 53, 0, 18, K.rgb("12162A"), { Size = UDim2.new(1, -156, 0, 18), ZIndex = 29 })
+		K.corner(pBg, 7); K.stroke(pBg, 2)
+		local pf = K.frame(pBg, "Fill", 0, 0, 0, 0, K.WHITE, { Size = UDim2.fromScale(0, 1), ZIndex = 30 })
+		K.corner(pf, 6); K.grad(pf, K.LIME)
+		progFill = pf
+		progLbl = K.text(pBg, "ProgTxt", "0 / 1", 0, 0, 0, 0, 12, { Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 31 })
+	else
+		progLbl = K.text(card, "ProgTxt", "", 12, 52, 0, 18, 13, { Size = UDim2.new(1, -148, 0, 18), TextColor3 = K.rgb("A8EE24"), ZIndex = 29 })
+	end
+
+	local rewardLbl = K.text(card, "Reward", rewardText, 12, 74, 0, 18, 13, { Size = UDim2.new(1, -148, 0, 18), TextColor3 = K.rgb("FFE46B"), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 29 })
+
+	local btn = K.button(card, "ActionBtn", "IN PROG", 0, 0, 124, 48, K.GREY, 16, {
+		AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), ZIndex = 30,
+	})
+	local bGrad = btn:FindFirstChild("FaceGrad") :: UIGradient
+	local bLbl = btn:FindFirstChild("Label") :: TextLabel
+	btn.Activated:Connect(function() bounceBtn(btn); onClick() end)
+
+	local ref: RetCardRef = {
+		Root = card, TitleLbl = titleLbl, DescLbl = descLbl, ProgFill = progFill,
+		ProgLbl = progLbl, RewardLbl = rewardLbl, ActionBtn = btn, ActionGrad = bGrad, ActionLbl = bLbl,
+	}
+	table.insert(allRetCards, ref)
+	return ref
+end
+
+-- Tab 1: Quests (Daily + Weekly)
+local dailyHdr = K.chip(retTabPages[1], "DailyHdr", "DAILY QUESTS · RESETS 00:00 UTC", 0, 0, 0, 30, { "2B92F5", "1862C8", "104090" }, 13, 0)
+dailyHdr.Size = UDim2.new(1, 0, 0, 30); dailyHdr.LayoutOrder = 1; dailyHdr.ZIndex = 28
+
+local questCards: { [string]: RetCardRef } = {}
+local qOrder = 2
+for _, q in ipairs(QuestConfig.Daily) do
+	questCards[q.Id] = createRetCard(retTabPages[1], "Q_" .. q.Id, q.Title, q.Description, "Reward: " .. formatRewardPair(q.RewardCash, q.RewardWins), { "3A5E9E", "284478", "1C3058" }, qOrder, true, function()
+		ClaimRetentionReward:FireServer({ Kind = "Quest", Id = q.Id })
+	end)
+	qOrder += 1
+end
+
+local weeklyHdr = K.chip(retTabPages[1], "WeeklyHdr", "WEEKLY QUESTS · RESETS MON UTC", 0, 0, 0, 30, VIOLET, 13, 0)
+weeklyHdr.Size = UDim2.new(1, 0, 0, 30); weeklyHdr.LayoutOrder = qOrder; weeklyHdr.ZIndex = 28
+qOrder += 1
+for _, q in ipairs(QuestConfig.Weekly) do
+	questCards[q.Id] = createRetCard(retTabPages[1], "Q_" .. q.Id, q.Title, q.Description, "Reward: " .. formatRewardPair(q.RewardCash, q.RewardWins), { "583896", "402672", "2C1852" }, qOrder, true, function()
+		ClaimRetentionReward:FireServer({ Kind = "Quest", Id = q.Id })
+	end)
+	qOrder += 1
+end
+
+-- Tab 2: Permanent Achievements
+local achHdr = K.chip(retTabPages[2], "AchHdr", "PERMANENT ACHIEVEMENTS · SURVIVES REBIRTH", 0, 0, 0, 30, K.GOLD, 13, 0)
+achHdr.Size = UDim2.new(1, 0, 0, 30); achHdr.LayoutOrder = 1; achHdr.ZIndex = 28
+local achCards: { [string]: RetCardRef } = {}
+for idx, a in ipairs(AchievementConfig.List) do
+	local titleWithCat = "[" .. a.Category .. "] " .. a.Title
+	achCards[a.Id] = createRetCard(retTabPages[2], "A_" .. a.Id, titleWithCat, a.Description, "Reward: " .. formatRewardPair(a.RewardCash, a.RewardWins), { "3B3266", "2B244E", "1D1838" }, idx + 1, true, function()
+		ClaimRetentionReward:FireServer({ Kind = "Achievement", Id = a.Id })
+	end)
+end
+
+-- Tab 3: 7-Day Daily Login Rewards
+local dailyRewHdr = K.chip(retTabPages[3], "DailyRewHdr", "7-DAY LOGIN REWARDS · NO STREAK LOSS!", 0, 0, 0, 30, EMERALD, 13, 0)
+dailyRewHdr.Size = UDim2.new(1, 0, 0, 30); dailyRewHdr.LayoutOrder = 1; dailyRewHdr.ZIndex = 28
+local dailyCards: { [number]: RetCardRef } = {}
+for _, dDef in ipairs(DailyRewardConfig.Days) do
+	local hexes = if dDef.IsGrandPrize then K.GOLD else { "2A586E", "1E4256", "143040" }
+	local subDesc = if dDef.IsGrandPrize then "GRAND PRIZE! Resets to Day 1 after claiming." else "Server UTC daily login reward."
+	dailyCards[dDef.Day] = createRetCard(retTabPages[3], "Daily_" .. tostring(dDef.Day), dDef.Title, subDesc, "Reward: " .. formatRewardPair(dDef.RewardCash, dDef.RewardWins), hexes, dDef.Day + 1, false, function()
+		ClaimRetentionReward:FireServer({ Kind = "Daily" })
+	end)
+end
+
 -- === 9. SINGLE-WINDOW COORDINATOR ===
 local activeWindow: string? = nil
 local function closeAllWindows()
@@ -654,6 +851,7 @@ local function closeAllWindows()
 	rebRoot.Visible = false
 	confRoot.Visible = false
 	sucRoot.Visible = false
+	retRoot.Visible = false
 end
 
 local function openWindow(key: string)
@@ -665,6 +863,7 @@ local function openWindow(key: string)
 	if key == "Upgrades" then targetRoot, popSc = winRoot, winPopScale
 	elseif key == "Worlds" then targetRoot, popSc = worldRoot, worldPopScale
 	elseif key == "Rebirth" then targetRoot, popSc = rebRoot, rebPopScale
+	elseif key == "Rewards" then targetRoot, popSc = retRoot, retPopScale
 	end
 	if targetRoot and popSc then
 		targetRoot.Visible = true
@@ -683,6 +882,8 @@ rebirthBtn.Activated:Connect(function() bounceBtn(rebirthBtn); openWindow("Rebir
 closeBtn.Activated:Connect(function() bounceBtn(closeBtn); closeAllWindows() end)
 worldCloseBtn.Activated:Connect(function() bounceBtn(worldCloseBtn); closeAllWindows() end)
 rebCloseBtn.Activated:Connect(function() bounceBtn(rebCloseBtn); closeAllWindows() end)
+rewardsBtn.Activated:Connect(function() bounceBtn(rewardsBtn); openWindow("Rewards") end)
+retCloseBtn.Activated:Connect(function() bounceBtn(retCloseBtn); closeAllWindows() end)
 
 UserInputService.InputBegan:Connect(function(input, gp)
 	if not gp and input.KeyCode == Enum.KeyCode.Escape and activeWindow ~= nil then closeAllWindows() end
@@ -812,7 +1013,7 @@ local function updateResponsiveLayout()
 		-- 3. Right-Edge Mini-Dock (above bottom-right Jump zone!)
 		actionDock.AnchorPoint = Vector2.new(1, 0)
 		actionDock.Position = UDim2.new(1, -12, 0, 148)
-		actionDock.Size = UDim2.fromOffset(116, 206)
+		actionDock.Size = UDim2.fromOffset(116, 254)
 		actionGrid.CellSize = UDim2.fromOffset(116, 46)
 		actionGrid.CellPadding = UDim2.fromOffset(0, 6)
 		for _, b in ipairs(actionButtons) do
@@ -830,6 +1031,7 @@ local function updateResponsiveLayout()
 		winRoot.Size = UDim2.fromOffset(368, 560)
 		worldRoot.Size = UDim2.fromOffset(368, 560)
 		rebRoot.Size = UDim2.fromOffset(368, 560)
+		retRoot.Size = UDim2.fromOffset(368, 560)
 		confRoot.Size = UDim2.fromOffset(356, 300)
 		sucRoot.Size = UDim2.fromOffset(356, 300)
 		applyRowCardDensity(true)
@@ -867,7 +1069,7 @@ local function updateResponsiveLayout()
 		-- 3. Top-Right 2x2 Compact Action Grid (clears bottom-right jump button 100%!)
 		actionDock.AnchorPoint = Vector2.new(1, 0)
 		actionDock.Position = UDim2.new(1, -10, 0, 6)
-		actionDock.Size = UDim2.fromOffset(196, 94)
+		actionDock.Size = UDim2.fromOffset(196, 144)
 		actionGrid.CellSize = UDim2.fromOffset(94, 44)
 		actionGrid.CellPadding = UDim2.fromOffset(6, 6)
 		for _, b in ipairs(actionButtons) do
@@ -885,6 +1087,7 @@ local function updateResponsiveLayout()
 		winRoot.Size = UDim2.fromOffset(660, 344)
 		worldRoot.Size = UDim2.fromOffset(660, 344)
 		rebRoot.Size = UDim2.fromOffset(640, 344)
+		retRoot.Size = UDim2.fromOffset(660, 344)
 		confRoot.Size = UDim2.fromOffset(430, 300)
 		sucRoot.Size = UDim2.fromOffset(430, 300)
 		applyRowCardDensity(false)
@@ -919,7 +1122,7 @@ local function updateResponsiveLayout()
 
 		actionDock.AnchorPoint = Vector2.new(0, 0)
 		actionDock.Position = UDim2.new(0, 14, 0, 298)
-		actionDock.Size = UDim2.fromOffset(186, 214)
+		actionDock.Size = UDim2.fromOffset(186, 262)
 		actionGrid.CellSize = UDim2.fromOffset(186, 46)
 		actionGrid.CellPadding = UDim2.fromOffset(0, 8)
 		for _, b in ipairs(actionButtons) do
@@ -935,6 +1138,7 @@ local function updateResponsiveLayout()
 		winRoot.Size = UDim2.fromOffset(720, 510)
 		worldRoot.Size = UDim2.fromOffset(720, 480)
 		rebRoot.Size = UDim2.fromOffset(660, 510)
+		retRoot.Size = UDim2.fromOffset(720, 510)
 		confRoot.Size = UDim2.fromOffset(440, 310)
 		sucRoot.Size = UDim2.fromOffset(440, 310)
 		applyRowCardDensity(false)
@@ -969,7 +1173,7 @@ local function updateResponsiveLayout()
 
 		actionDock.AnchorPoint = Vector2.new(0, 0)
 		actionDock.Position = UDim2.new(0, 14, 0, 328)
-		actionDock.Size = UDim2.fromOffset(202, 224)
+		actionDock.Size = UDim2.fromOffset(202, 272)
 		actionGrid.CellSize = UDim2.fromOffset(202, 48)
 		actionGrid.CellPadding = UDim2.fromOffset(0, 8)
 		for _, b in ipairs(actionButtons) do
@@ -983,6 +1187,7 @@ local function updateResponsiveLayout()
 		winRoot.Size = UDim2.fromOffset(740, 520)
 		worldRoot.Size = UDim2.fromOffset(740, 490)
 		rebRoot.Size = UDim2.fromOffset(680, 520)
+		retRoot.Size = UDim2.fromOffset(740, 520)
 		confRoot.Size = UDim2.fromOffset(440, 310)
 		sucRoot.Size = UDim2.fromOffset(440, 310)
 		applyRowCardDensity(false)
@@ -1017,6 +1222,7 @@ local function updateResponsiveLayout()
 		worldTotalWinsLbl.TextSize = 15
 		worldPanel.Position = UDim2.fromOffset(12, 64)
 		worldPanel.Size = UDim2.new(1, -24, 1, -76)
+		retSubLbl.Visible = false
 	else
 		worldTitleLbl.Position = UDim2.fromOffset(16, 8)
 		worldTitleLbl.Size = UDim2.fromOffset(250, 44)
@@ -1030,6 +1236,7 @@ local function updateResponsiveLayout()
 		worldTotalWinsLbl.TextSize = 16
 		worldPanel.Position = UDim2.fromOffset(12, 60)
 		worldPanel.Size = UDim2.new(1, -24, 1, -72)
+		retSubLbl.Visible = true
 	end
 
 	local availW = (vp.X / scale) * 0.94
@@ -1037,6 +1244,7 @@ local function updateResponsiveLayout()
 	winFitScale.Scale = math.clamp(math.min(availW / winRoot.Size.X.Offset, availH / winRoot.Size.Y.Offset), 0.72, 1.02)
 	worldFitScale.Scale = math.clamp(math.min(availW / worldRoot.Size.X.Offset, availH / worldRoot.Size.Y.Offset), 0.72, 1.02)
 	rebFitScale.Scale = math.clamp(math.min(availW / rebRoot.Size.X.Offset, availH / rebRoot.Size.Y.Offset), 0.72, 1.02)
+	retFitScale.Scale = math.clamp(math.min(availW / retRoot.Size.X.Offset, availH / retRoot.Size.Y.Offset), 0.72, 1.02)
 	local modalS = math.clamp(math.min(availW / confRoot.Size.X.Offset, availH / confRoot.Size.Y.Offset), 0.75, 1.02)
 	confFitScale.Scale = modalS
 	sucFitScale.Scale = modalS
@@ -1285,6 +1493,101 @@ refreshAll = function()
 	keepBodyLbl.Text = string.format("• Permanent %.2fx Boost\n• Forge Tempering Levels\n• TotalWins & Remaining Wins\n• Auto-Train & Unlocked Worlds", nextM)
 	rebirthDot.Visible = canReb
 	applyBtnState(rebCtaGrad, rebCtaLbl, if canReb then "REBIRTH NOW!" else "REQUIREMENTS NOT MET", if canReb then "buy" else "locked")
+	-- Phase 6B Retention Sync (Quests, Achievements, Daily Rewards)
+	local claimCount = (localPlayer:GetAttribute("RetentionClaimableCount") :: number?) or 0
+	rewardsDot.Visible = claimCount > 0
+	rewardsDotLbl.Text = if claimCount > 9 then "9+" else tostring(claimCount)
+
+	local rawRet = localPlayer:GetAttribute("RetentionStateJSON")
+	if type(rawRet) == "string" and #rawRet > 2 then
+		local okDec, rs = pcall(function() return HttpService:JSONDecode(rawRet) end)
+		if okDec and type(rs) == "table" then
+			local dProg = rs.dProg or {}
+			local dClaim = rs.dClaim or {}
+			local wProg = rs.wProg or {}
+			local wClaim = rs.wClaim or {}
+			local aMet = rs.aMet or {}
+			local aUnl = rs.aUnl or {}
+			local aClaim = rs.aClaim or {}
+			local drLast = rs.drLast or 0
+			local drCycle = rs.drCycle or 0
+			local utcDay = rs.utcDay or 0
+
+			for _, q in ipairs(QuestConfig.Daily) do
+				local card = questCards[q.Id]
+				if card then
+					local cur = math.min(q.Target, dProg[q.Id] or 0)
+					local claimed = dClaim[q.Id] == true
+					if card.ProgFill then card.ProgFill.Size = UDim2.fromScale(math.clamp(cur / q.Target, 0, 1), 1) end
+					card.ProgLbl.Text = string.format("%s / %s", GameConfig.FormatNumber(cur), GameConfig.FormatNumber(q.Target))
+					if claimed then
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIMED", "owned")
+					elseif cur >= q.Target then
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIM!", "buy")
+					else
+						applyBtnState(card.ActionGrad, card.ActionLbl, "IN PROG", "locked")
+					end
+				end
+			end
+
+			for _, q in ipairs(QuestConfig.Weekly) do
+				local card = questCards[q.Id]
+				if card then
+					local cur = math.min(q.Target, wProg[q.Id] or 0)
+					local claimed = wClaim[q.Id] == true
+					if card.ProgFill then card.ProgFill.Size = UDim2.fromScale(math.clamp(cur / q.Target, 0, 1), 1) end
+					card.ProgLbl.Text = string.format("%s / %s", GameConfig.FormatNumber(cur), GameConfig.FormatNumber(q.Target))
+					if claimed then
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIMED", "owned")
+					elseif cur >= q.Target then
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIM!", "buy")
+					else
+						applyBtnState(card.ActionGrad, card.ActionLbl, "IN PROG", "locked")
+					end
+				end
+			end
+
+			for _, a in ipairs(AchievementConfig.List) do
+				local card = achCards[a.Id]
+				if card then
+					local cur = math.min(a.Target, aMet[a.Metric] or 0)
+					local unlocked = aUnl[a.Id] == true
+					local claimed = aClaim[a.Id] == true
+					if card.ProgFill then card.ProgFill.Size = UDim2.fromScale(math.clamp(cur / a.Target, 0, 1), 1) end
+					card.ProgLbl.Text = string.format("%s / %s", GameConfig.FormatNumber(cur), GameConfig.FormatNumber(a.Target))
+					if claimed then
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIMED", "owned")
+					elseif unlocked then
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIM!", "buy")
+					else
+						applyBtnState(card.ActionGrad, card.ActionLbl, "LOCKED", "locked")
+					end
+				end
+			end
+
+			local canClaimDaily = drLast < utcDay
+			local nextCycleDay = (drCycle % DailyRewardConfig.CycleLength) + 1
+			for _, dDef in ipairs(DailyRewardConfig.Days) do
+				local card = dailyCards[dDef.Day]
+				if card then
+					local isAlreadyDoneInCycle = (dDef.Day <= drCycle) and not (drCycle == DailyRewardConfig.CycleLength and canClaimDaily)
+					if isAlreadyDoneInCycle then
+						card.ProgLbl.Text = "Completed in current cycle"
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIMED", "owned")
+					elseif dDef.Day == nextCycleDay and canClaimDaily then
+						card.ProgLbl.Text = "READY TO CLAIM TODAY!"
+						applyBtnState(card.ActionGrad, card.ActionLbl, "CLAIM!", "buy")
+					elseif dDef.Day == nextCycleDay then
+						card.ProgLbl.Text = "Available next UTC day"
+						applyBtnState(card.ActionGrad, card.ActionLbl, "TOMORROW", "locked")
+					else
+						card.ProgLbl.Text = "Unlock on Day " .. tostring(dDef.Day)
+						applyBtnState(card.ActionGrad, card.ActionLbl, "DAY " .. tostring(dDef.Day), "locked")
+					end
+				end
+			end
+		end
+	end
 end
 
 updateResponsiveLayout()
@@ -1302,7 +1605,7 @@ end)
 for _, attr in ipairs({
 	"Strength", "Cash", "Wins", "TotalWins", "Rebirths", "CurrentWorld", "World2Unlocked",
 	"GlovesLevel", "MultiplierLevel", "World2EquipLevel", "ForgeTemperingLevel",
-	"AutoTrainUnlocked", "AutoTrainEnabled",
+	"AutoTrainUnlocked", "AutoTrainEnabled", "RetentionStateJSON", "RetentionClaimableCount",
 }) do
 	localPlayer:GetAttributeChangedSignal(attr):Connect(refreshAll)
 end
@@ -1336,5 +1639,20 @@ FeedbackEvent.OnClientEvent:Connect(function(payload)
 		playUiSound(GameConfig.Sounds.ArmEvolve, 0.85)
 	elseif payload.Kind == "RebirthDenied" then
 		showBanner(tostring(payload.Reason or "Cannot Rebirth yet!"), Color3.fromRGB(224, 62, 68), 2.4)
+	elseif payload.Kind == "QuestClaimed" then
+		playUiSound(GameConfig.Sounds.UpgradeBuy, 0.8)
+		showBanner(string.format("QUEST CLAIMED: %s! (%s)", tostring(payload.Title), formatRewardPair(payload.RewardCash or 0, payload.RewardWins or 0)), Color3.fromRGB(48, 206, 132), 2.8)
+	elseif payload.Kind == "AchievementUnlocked" then
+		playUiSound(GameConfig.Sounds.ArmEvolve, 0.85)
+		showBanner(string.format("ACHIEVEMENT UNLOCKED: %s! Open Rewards to claim!", tostring(payload.Title)), Color3.fromRGB(168, 92, 255), 3.2)
+	elseif payload.Kind == "AchievementClaimed" then
+		playUiSound(GameConfig.Sounds.UpgradeBuy, 0.8)
+		showBanner(string.format("ACHIEVEMENT CLAIMED: %s! (%s)", tostring(payload.Title), formatRewardPair(payload.RewardCash or 0, payload.RewardWins or 0)), Color3.fromRGB(168, 92, 255), 2.8)
+	elseif payload.Kind == "DailyClaimed" then
+		playUiSound(GameConfig.Sounds.ArmEvolve, 0.85)
+		showBanner(string.format("DAILY REWARD (%s): %s!", tostring(payload.Title), formatRewardPair(payload.RewardCash or 0, payload.RewardWins or 0)), Color3.fromRGB(255, 196, 48), 3.0)
+	elseif payload.Kind == "RetentionDenied" then
+		showBanner(tostring(payload.Reason or "Cannot claim yet!"), Color3.fromRGB(224, 62, 68), 2.2)
 	end
 end)
+

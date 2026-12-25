@@ -14,6 +14,8 @@ local TrainingActivityConfig = require(ReplicatedStorage:WaitForChild("Modules")
 local Remotes = require(script.Parent:WaitForChild("Remotes"))
 local PlayerDataService = require(script.Parent:WaitForChild("PlayerDataService"))
 local WorldService = require(script.Parent:WaitForChild("WorldService"))
+local QuestService = require(script.Parent:WaitForChild("QuestService"))
+local AchievementService = require(script.Parent:WaitForChild("AchievementService"))
 
 type ActivityRuntime = {
 	Id: string,
@@ -177,6 +179,14 @@ function TrainingService.TryPerformActivity(player: Player, activityId: any, ski
 
 	if onStrengthGained then
 		onStrengthGained(player, newStrength)
+	end
+
+	-- Phase 6B server-authoritative retention hooks (zero client trust)
+	QuestService.RecordEvent(player, "TrainCount", 1)
+	QuestService.RecordEvent(player, "StrengthGain", gain)
+	AchievementService.RecordMetric(player, "MaxStrength", newStrength, true)
+	if cfg.WorldId == 2 then
+		AchievementService.RecordMetric(player, "TrainedWorld2", 1, true)
 	end
 
 	-- 8. Relay server-built feedback (preserves "TrainHit" for Dummies so PunchClient & HUDClient need zero changes)

@@ -22,7 +22,7 @@ GameConfig.Data = {
 	LiveStoreName = "ArmStrength_MVP_v1",
 	StudioStoreName = "ArmStrength_MVP_Studio_v1",
 	IsolatedTestStoreName = "ArmStrength_PersistenceTest_Isolated_v1",
-	SchemaVersion = 4,
+	SchemaVersion = 5,
 	LeaseDuration = 180,
 	AutosaveInterval = 60,
 	MinBudgetForAutosave = 10,
@@ -41,6 +41,7 @@ GameConfig.Remotes = {
 		"RequestRebirth",
 		"RequestWorldTravel",
 		"TrainActivity",
+		"ClaimRetentionReward",
 	},
 }
 

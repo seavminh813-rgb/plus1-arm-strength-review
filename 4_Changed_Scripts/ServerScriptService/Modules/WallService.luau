@@ -12,6 +12,8 @@ local WorldConfig = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChi
 local Remotes = require(script.Parent:WaitForChild("Remotes"))
 local PlayerDataService = require(script.Parent:WaitForChild("PlayerDataService"))
 local WorldService = require(script.Parent:WaitForChild("WorldService"))
+local QuestService = require(script.Parent:WaitForChild("QuestService"))
+local AchievementService = require(script.Parent:WaitForChild("AchievementService"))
 
 type WallRuntime = {
 	Config: WorldConfig.WallDef,
@@ -233,6 +235,10 @@ function WallService.TryPunchWall(player: Player, wallId: any)
 		local cashReward = GameConfig.ComputeCashReward(baseCashReward, temperLvl)
 		PlayerDataService.AddStat(winner, "Cash", cashReward)
 		PlayerDataService.AddStat(winner, "Wins", winsReward)
+		-- Phase 6B server-authoritative retention hooks
+		QuestService.RecordEvent(winner, "WallsBroken", 1)
+		QuestService.RecordEvent(winner, "CashEarned", cashReward)
+		AchievementService.RecordMetric(winner, "WallsBroken", 1, false)
 		Remotes.Get("FeedbackEvent"):FireClient(winner, {
 			Kind = "WallReward",
 			WallName = rt.Config.Name,

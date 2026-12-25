@@ -1,9 +1,9 @@
 --!strict
--- Single source of truth for player progression & DataStore persistence (Schema v4).
+-- Single source of truth for player progression & DataStore persistence (Schema v5).
 -- Implements fwjelaa-datastore-safety & roblox-datastore-safety:
 --   * UpdateAsync with 180s session lease & token fencing (zero SetAsync)
 --   * Distinct ready / locked / failed / memory_only outcomes (failed never saves)
---   * Deterministic ordered MIGRATIONS (v1 -> v2 -> v3 -> v4: TotalWins, W2Equip, ForgeTempering)
+--   * Deterministic ordered MIGRATIONS (v1 -> v2 -> v3 -> v4 -> v5: Quests, Achievements, DailyReward)
 --   * Per-player transaction guard (RunTransaction) for atomic multi-field mutations
 --   * DataStore request budget check before non-urgent autosaves
 --   * Staggered dirty-gated autosaves, PlayerRemoving release-save, parallel BindToClose
@@ -14,10 +14,35 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local GameConfig = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("GameConfig"))
-local WorldConfig = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("WorldConfig"))
+local Modules = ReplicatedStorage:WaitForChild("Modules")
+local GameConfig = require(Modules:WaitForChild("GameConfig"))
+local WorldConfig = require(Modules:WaitForChild("WorldConfig"))
+local QuestConfig = require(Modules:WaitForChild("QuestConfig"))
+local AchievementConfig = require(Modules:WaitForChild("AchievementConfig"))
+local DailyRewardConfig = require(Modules:WaitForChild("DailyRewardConfig"))
 
 export type ProfileState = "ready" | "locked" | "failed" | "memory_only"
+
+export type QuestData = {
+	DailyPeriod: number,
+	WeeklyPeriod: number,
+	DailyProgress: { [string]: number },
+	DailyClaimed: { [string]: boolean },
+	WeeklyProgress: { [string]: number },
+	WeeklyClaimed: { [string]: boolean },
+}
+
+export type AchievementData = {
+	Metrics: { [string]: number },
+	Unlocked: { [string]: boolean },
+	Claimed: { [string]: boolean },
+}
+
+export type DailyRewardData = {
+	LastClaimDay: number,
+	CycleDay: number,
+	TotalClaims: number,
+}
 
 export type ProfileData = {
 	Schema: number,
@@ -32,6 +57,9 @@ export type ProfileData = {
 	World2EquipLevel: number,
 	ForgeTemperingLevel: number,
 	UnlockedWorlds: { number },
+	Quests: QuestData,
+	Achievements: AchievementData,
+	DailyReward: DailyRewardData,
 }
 
 type SessionEntry = {
@@ -65,6 +93,44 @@ do
 	end
 end
 
+local function deepCopy(val: any): any
+	if type(val) ~= "table" then
+		return val
+	end
+	local copy = {}
+	for k, v in pairs(val) do
+		copy[k] = deepCopy(v)
+	end
+	return copy
+end
+
+local function makeDefaultQuests(): QuestData
+	return {
+		DailyPeriod = QuestConfig.GetDailyPeriod(),
+		WeeklyPeriod = QuestConfig.GetWeeklyPeriod(),
+		DailyProgress = {},
+		DailyClaimed = {},
+		WeeklyProgress = {},
+		WeeklyClaimed = {},
+	}
+end
+
+local function makeDefaultAchievements(): AchievementData
+	return {
+		Metrics = {},
+		Unlocked = {},
+		Claimed = {},
+	}
+end
+
+local function makeDefaultDailyReward(): DailyRewardData
+	return {
+		LastClaimDay = 0,
+		CycleDay = 0,
+		TotalClaims = 0,
+	}
+end
+
 local function makeDefaultData(): ProfileData
 	return {
 		Schema = GameConfig.Data.SchemaVersion,
@@ -79,6 +145,9 @@ local function makeDefaultData(): ProfileData
 		World2EquipLevel = GameConfig.StartingStats.World2EquipLevel,
 		ForgeTemperingLevel = GameConfig.StartingStats.ForgeTemperingLevel,
 		UnlockedWorlds = { 1 },
+		Quests = makeDefaultQuests(),
+		Achievements = makeDefaultAchievements(),
+		DailyReward = makeDefaultDailyReward(),
 	}
 end
 
@@ -101,6 +170,42 @@ local function ensureWorldInList(list: { number }, worldId: number)
 	end
 	table.insert(list, worldId)
 	table.sort(list)
+end
+
+local function sanitizeIntMap(raw: any): { [string]: number }
+	local out: { [string]: number } = {}
+	if type(raw) == "table" then
+		for k, v in pairs(raw) do
+			if type(k) == "string" then
+				local n = validInt(v)
+				if n and n > 0 then
+					out[k] = n
+				end
+			end
+		end
+	end
+	return out
+end
+
+local function sanitizeBoolMap(raw: any): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	if type(raw) == "table" then
+		for k, v in pairs(raw) do
+			if type(k) == "string" and v == true then
+				out[k] = true
+			end
+		end
+	end
+	return out
+end
+
+local function reconcileAchievementUnlocks(ach: AchievementData)
+	for _, def in ipairs(AchievementConfig.List) do
+		local cur = ach.Metrics[def.Metric] or 0
+		if cur >= def.Target then
+			ach.Unlocked[def.Id] = true
+		end
+	end
 end
 
 -- Ordered, deterministic, non-yielding migration steps (never edited after release!)
@@ -135,6 +240,39 @@ local MIGRATIONS: { [number]: (t: { [string]: any }) -> () } = {
 		if t.ForgeTemperingLevel == nil then t.ForgeTemperingLevel = 0 end
 		t.Schema = 4
 	end,
+	-- v4 -> v5: add Quests, Achievements (with retroactive baseline reconciliation), and DailyReward
+	[4] = function(t)
+		if type(t.Quests) ~= "table" then
+			t.Quests = makeDefaultQuests()
+		end
+		if type(t.Achievements) ~= "table" then
+			t.Achievements = makeDefaultAchievements()
+		end
+		if type(t.Achievements.Metrics) ~= "table" then
+			t.Achievements.Metrics = {}
+		end
+		if type(t.Achievements.Unlocked) ~= "table" then
+			t.Achievements.Unlocked = {}
+		end
+		if type(t.Achievements.Claimed) ~= "table" then
+			t.Achievements.Claimed = {}
+		end
+
+		local curStr = validInt(t.Strength) or 0
+		local curReb = validInt(t.Rebirths) or 0
+		local m = t.Achievements.Metrics
+		m.MaxStrength = math.max(validInt(m.MaxStrength) or 0, curStr)
+		m.Rebirths = math.max(validInt(m.Rebirths) or 0, curReb)
+		if type(t.UnlockedWorlds) == "table" and table.find(t.UnlockedWorlds, 2) ~= nil then
+			m.World2Unlocked = 1
+		end
+		reconcileAchievementUnlocks(t.Achievements)
+
+		if type(t.DailyReward) ~= "table" then
+			t.DailyReward = makeDefaultDailyReward()
+		end
+		t.Schema = 5
+	end,
 }
 
 -- Exposed for deterministic unit testing of historical profile shapes
@@ -151,17 +289,7 @@ function PlayerDataService.MigrateAndReconcile(raw: any): (ProfileData?, string?
 		return nil, "Profile schema is newer than this server"
 	end
 
-	-- Shallow copy so we never mutate caller's table unexpectedly
-	local working: { [string]: any } = {}
-	for k, v in pairs(raw) do
-		if type(v) == "table" then
-			local sub = {}
-			for sk, sv in pairs(v) do sub[sk] = sv end
-			working[k] = sub
-		else
-			working[k] = v
-		end
-	end
+	local working: { [string]: any } = deepCopy(raw)
 	working.Schema = schema
 
 	while working.Schema < GameConfig.Data.SchemaVersion do
@@ -200,7 +328,74 @@ function PlayerDataService.MigrateAndReconcile(raw: any): (ProfileData?, string?
 	end
 	data.UnlockedWorlds = worlds
 
+	-- Reconcile Schema v5: Quests
+	if type(working.Quests) == "table" then
+		data.Quests = {
+			DailyPeriod = validInt(working.Quests.DailyPeriod) or QuestConfig.GetDailyPeriod(),
+			WeeklyPeriod = validInt(working.Quests.WeeklyPeriod) or QuestConfig.GetWeeklyPeriod(),
+			DailyProgress = sanitizeIntMap(working.Quests.DailyProgress),
+			DailyClaimed = sanitizeBoolMap(working.Quests.DailyClaimed),
+			WeeklyProgress = sanitizeIntMap(working.Quests.WeeklyProgress),
+			WeeklyClaimed = sanitizeBoolMap(working.Quests.WeeklyClaimed),
+		}
+	end
+
+	-- Reconcile Schema v5: Achievements (permanent)
+	if type(working.Achievements) == "table" then
+		data.Achievements = {
+			Metrics = sanitizeIntMap(working.Achievements.Metrics),
+			Unlocked = sanitizeBoolMap(working.Achievements.Unlocked),
+			Claimed = sanitizeBoolMap(working.Achievements.Claimed),
+		}
+	end
+	data.Achievements.Metrics.MaxStrength = math.max(data.Achievements.Metrics.MaxStrength or 0, data.Strength)
+	data.Achievements.Metrics.Rebirths = math.max(data.Achievements.Metrics.Rebirths or 0, data.Rebirths)
+	if table.find(data.UnlockedWorlds, 2) ~= nil then
+		data.Achievements.Metrics.World2Unlocked = 1
+	end
+	reconcileAchievementUnlocks(data.Achievements)
+
+	-- Reconcile Schema v5: DailyReward
+	if type(working.DailyReward) == "table" then
+		data.DailyReward = {
+			LastClaimDay = validInt(working.DailyReward.LastClaimDay) or 0,
+			CycleDay = validInt(working.DailyReward.CycleDay, DailyRewardConfig.CycleLength) or 0,
+			TotalClaims = validInt(working.DailyReward.TotalClaims) or 0,
+		}
+	end
+
 	return data, nil
+end
+
+local function computeClaimableCount(data: ProfileData, nowUnix: number?): number
+	local count = 0
+	local curDaily = QuestConfig.GetDailyPeriod(nowUnix)
+	local curWeekly = QuestConfig.GetWeeklyPeriod(nowUnix)
+	local utcDay = DailyRewardConfig.GetUtcDayIndex(nowUnix)
+
+	for _, q in ipairs(QuestConfig.Daily) do
+		local prog = if data.Quests.DailyPeriod == curDaily then (data.Quests.DailyProgress[q.Id] or 0) else 0
+		local claimed = data.Quests.DailyPeriod == curDaily and data.Quests.DailyClaimed[q.Id] == true
+		if prog >= q.Target and not claimed then
+			count += 1
+		end
+	end
+	for _, q in ipairs(QuestConfig.Weekly) do
+		local prog = if data.Quests.WeeklyPeriod == curWeekly then (data.Quests.WeeklyProgress[q.Id] or 0) else 0
+		local claimed = data.Quests.WeeklyPeriod == curWeekly and data.Quests.WeeklyClaimed[q.Id] == true
+		if prog >= q.Target and not claimed then
+			count += 1
+		end
+	end
+	for _, a in ipairs(AchievementConfig.List) do
+		if data.Achievements.Unlocked[a.Id] == true and data.Achievements.Claimed[a.Id] ~= true then
+			count += 1
+		end
+	end
+	if data.DailyReward.LastClaimDay < utcDay then
+		count += 1
+	end
+	return count
 end
 
 local function syncReplicatedState(player: Player, data: ProfileData)
@@ -250,6 +445,32 @@ local function syncReplicatedState(player: Player, data: ProfileData)
 	if player:GetAttribute("AutoTrainEnabled") == nil then
 		player:SetAttribute("AutoTrainEnabled", false)
 	end
+
+	-- Replicate Schema v5 Retention state (server-authoritative UTC day & claimable badge count)
+	local utcDay = DailyRewardConfig.GetUtcDayIndex()
+	local claimable = computeClaimableCount(data)
+	player:SetAttribute("RetentionClaimableCount", claimable)
+
+	local okEnc, json = pcall(function()
+		return HttpService:JSONEncode({
+			dp = data.Quests.DailyPeriod,
+			wp = data.Quests.WeeklyPeriod,
+			dProg = data.Quests.DailyProgress,
+			dClaim = data.Quests.DailyClaimed,
+			wProg = data.Quests.WeeklyProgress,
+			wClaim = data.Quests.WeeklyClaimed,
+			aMet = data.Achievements.Metrics,
+			aUnl = data.Achievements.Unlocked,
+			aClaim = data.Achievements.Claimed,
+			drLast = data.DailyReward.LastClaimDay,
+			drCycle = data.DailyReward.CycleDay,
+			drTotal = data.DailyReward.TotalClaims,
+			utcDay = utcDay,
+		})
+	end)
+	if okEnc and type(json) == "string" then
+		player:SetAttribute("RetentionStateJSON", json)
+	end
 end
 
 local function profileKey(userId: number): string
@@ -274,27 +495,12 @@ local function saveSession(player: Player, releaseLease: boolean, isAutosave: bo
 			return DataStoreService:GetRequestBudgetForRequestType(Enum.DataStoreRequestType.UpdateAsync)
 		end)
 		if okB and type(budget) == "number" and budget < GameConfig.Data.MinBudgetForAutosave then
-			return false -- defer until next autosave window
+			return false
 		end
 	end
 
 	entry.Saving = true
-	local worldsCopy = {}
-	for i, w in ipairs(entry.Data.UnlockedWorlds) do worldsCopy[i] = w end
-	local snapshot: ProfileData = {
-		Schema = entry.Data.Schema,
-		Strength = entry.Data.Strength,
-		Cash = entry.Data.Cash,
-		Wins = entry.Data.Wins,
-		TotalWins = entry.Data.TotalWins,
-		Rebirths = entry.Data.Rebirths,
-		GlovesLevel = entry.Data.GlovesLevel,
-		MultiplierLevel = entry.Data.MultiplierLevel,
-		AutoTrainUnlocked = entry.Data.AutoTrainUnlocked,
-		World2EquipLevel = entry.Data.World2EquipLevel,
-		ForgeTemperingLevel = entry.Data.ForgeTemperingLevel,
-		UnlockedWorlds = worldsCopy,
-	}
+	local snapshot: ProfileData = deepCopy(entry.Data)
 	local token = entry.SessionToken
 	local jobId = if game.JobId ~= "" then game.JobId else "StudioSession"
 	local key = profileKey(player.UserId)
@@ -342,8 +548,18 @@ local function saveSession(player: Player, releaseLease: boolean, isAutosave: bo
 	end
 end
 
+function PlayerDataService.SaveNow(player: Player)
+	task.spawn(saveSession, player, false, false)
+end
+
 function PlayerDataService.OnStatChanged(callback: (Player, string, any) -> ())
 	table.insert(statChangedCallbacks, callback)
+end
+
+function PlayerDataService.NotifyStatChanged(player: Player, statName: string, value: any)
+	for _, cb in ipairs(statChangedCallbacks) do
+		task.spawn(cb, player, statName, value)
+	end
 end
 
 function PlayerDataService.IsReady(player: Player): boolean
@@ -357,6 +573,30 @@ function PlayerDataService.GetStats(player: Player): ProfileData?
 		return nil
 	end
 	return entry.Data
+end
+
+-- Helper for atomic reward grants inside RunTransaction (guarantees TotalWins increments exactly once!)
+function PlayerDataService.GrantRewardsInData(data: ProfileData, cash: number, wins: number, strength: number?): { number }
+	local newlyUnlockedWorlds: { number } = {}
+	if type(cash) == "number" and cash > 0 and cash == cash and cash < math.huge then
+		data.Cash += math.floor(cash)
+	end
+	if type(strength) == "number" and strength > 0 and strength == strength and strength < math.huge then
+		data.Strength += math.floor(strength)
+	end
+	if type(wins) == "number" and wins > 0 and wins == wins and wins < math.huge then
+		local intWins = math.floor(wins)
+		data.Wins += intWins
+		data.TotalWins += intWins
+		for _, wId in ipairs(WorldConfig.Order) do
+			local wCfg = WorldConfig.GetWorld(wId)
+			if wCfg and data.TotalWins >= wCfg.RequiredTotalWins and table.find(data.UnlockedWorlds, wId) == nil then
+				ensureWorldInList(data.UnlockedWorlds, wId)
+				table.insert(newlyUnlockedWorlds, wId)
+			end
+		end
+	end
+	return newlyUnlockedWorlds
 end
 
 -- Per-player atomic transaction guard (prevents concurrent multi-field races)
@@ -521,8 +761,9 @@ function PlayerDataService.PerformRebirth(player: Player): (boolean, string?)
 		data.GlovesLevel = 0
 		data.MultiplierLevel = 0
 		data.World2EquipLevel = 0
-		-- ForgeTemperingLevel is PERMANENT and preserved across Rebirths!
-		-- AutoTrainUnlocked & UnlockedWorlds & TotalWins & remaining Wins are PRESERVED!
+		-- PRESERVED permanently across Rebirth:
+		--   * ForgeTemperingLevel, AutoTrainUnlocked, UnlockedWorlds, TotalWins, remaining Wins
+		--   * Achievements (permanent!), DailyReward (7-day login cycle!), and active Quests
 		return true
 	end)
 
@@ -532,7 +773,7 @@ function PlayerDataService.PerformRebirth(player: Player): (boolean, string?)
 
 	-- Turn Auto-Train OFF after Rebirth (unlock stays permanent!) + immediate SaveNow
 	player:SetAttribute("AutoTrainEnabled", false)
-	task.spawn(saveSession, player, false, false)
+	PlayerDataService.SaveNow(player)
 
 	-- Notify listeners (ArmEvolutionService resets arm cleanly back to Tier 1!)
 	for _, cb in ipairs(statChangedCallbacks) do
@@ -698,3 +939,4 @@ function PlayerDataService.Init()
 end
 
 return PlayerDataService
+

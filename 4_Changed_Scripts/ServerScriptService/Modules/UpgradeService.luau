@@ -10,6 +10,8 @@ local WorldConfig = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChi
 local Remotes = require(script.Parent:WaitForChild("Remotes"))
 local PlayerDataService = require(script.Parent:WaitForChild("PlayerDataService"))
 local WorldService = require(script.Parent:WaitForChild("WorldService"))
+local QuestService = require(script.Parent:WaitForChild("QuestService"))
+local AchievementService = require(script.Parent:WaitForChild("AchievementService"))
 
 local UpgradeService = {}
 
@@ -119,6 +121,10 @@ function UpgradeService.TryPurchase(player: Player, upgradeId: any, skipRateLimi
 		player:SetAttribute("AutoTrainEnabled", true)
 	end
 
+	-- Phase 6B server-authoritative retention hooks
+	QuestService.RecordEvent(player, "UpgradesBought", 1)
+	AchievementService.RecordMetric(player, "UpgradesBought", 1, false)
+
 	Remotes.Get("FeedbackEvent"):FireClient(player, {
 		Kind = "UpgradePurchased",
 		UpgradeId = upgradeId,
@@ -170,6 +176,9 @@ local function handleRequestRebirth(player: Player)
 
 	local stats = PlayerDataService.GetStats(player)
 	local rebCount = if stats then stats.Rebirths else 1
+	-- Phase 6B server-authoritative retention hooks
+	QuestService.RecordEvent(player, "RebirthsDone", 1)
+	AchievementService.RecordMetric(player, "Rebirths", rebCount, true)
 	Remotes.Get("FeedbackEvent"):FireClient(player, {
 		Kind = "RebirthSuccess",
 		Rebirths = rebCount,

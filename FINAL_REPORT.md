@@ -102,3 +102,48 @@ All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
 - `2_Roblox_Screenshots/13_Phone_Landscape_844x390_HUD.jpg`
 - `2_Roblox_Screenshots/14_Tablet_1024x768_HUD.jpg`
 - `2_Roblox_Screenshots/15_Desktop_Regression_HUD.jpg`
+
+---
+
+## G. Phase 6B — Quests, Achievements & Daily Login Rewards (Systems First + Responsive UI)
+
+### 1. Skills & Vault Notes Actually Inspected & Applied
+- **fwjelaa Vault (`C:/Users/User/.gemini/config/plugins/fwjelaa/fwjelaa vault/`):**
+  - *Retention and Return Hooks* — daily/weekly cadence, no harsh streak-loss penalty for casual retention.
+  - *Daily Rewards System End to End* — server UTC day index `math.floor(os.time() / 86400)`, mark-claimed-before-pay, zero client clock trust.
+  - *Quests and Objectives* — decoupled gameplay event hooks outside combat loops, config-driven definitions.
+  - *Testing Time-Based Features with a Controllable Clock* — optional server-only `nowUnix` parameter for deterministic UTC boundary & missed-day testing.
+  - *Menu Archetypes - Shop Settings Codes Rewards* — compact 3-tab retention window with live `!` claimable badge.
+  - Previously read skills: `fwjelaa-datastore-safety`, `fwjelaa-secure-remotes`, `fwjelaa-system-builder`, `fwjelaa-ui-builder`, `fwjelaa-figma`.
+- **lihfolk Vault (`C:/Users/User/.gemini/config/plugins/lihfolk/LihFolk Vault V2/`):**
+  - Matching retention, daily rewards, quests, controllable clock, and DataStore/remote safety notes.
+  - Previously read skills: `roblox-datastore-safety`, `roblox-secure-remotes`, `roblox-system-builder`, `roblox-ui-builder`, `lihfolk-figma`, and `folk-pet-sim-ui` (`SKILL.md`, `STYLE.md`, `MOTION.md`, `PHONE.md`).
+
+### 2. Unified Architecture & Schema v5 Persistence
+- **Single DataStore Writer Preserved:** `PlayerDataService` remains the **only** DataStore writer. Extended cleanly from **Schema v4 → Schema v5** via deterministic `MIGRATIONS[4]` (auto-reconciles retroactive achievements `A_Str50`, `A_Str1K`, `A_Reb1`, `A_World2` for existing players without losing progress).
+- **Atomic Reward Helper:** Added `PlayerDataService.GrantRewardsInData(data, cash, wins, strength)` used inside `RunTransaction` so every claim marks claimed **before** paying and increments `TotalWins` **exactly once** (triggering permanent World 2 unlock at `150 TotalWins`).
+- **6 New Modules:**
+  - `ReplicatedStorage/Modules/QuestConfig.luau` — 4 Daily Quests (`D_Train20`, `D_Strength100`, `D_Walls3`, `D_Upgrades2`) + 4 Weekly Quests (`W_Train150`, `W_Walls25`, `W_DailyClaim5`, `W_Rebirth1`), server UTC `GetDailyPeriod` & Monday-aligned `GetWeeklyPeriod`.
+  - `ReplicatedStorage/Modules/AchievementConfig.luau` — 12 Permanent Achievements across 5 categories (`Strength`, `Walls`, `Upgrades`, `Rebirth`, `Exploration`).
+  - `ReplicatedStorage/Modules/DailyRewardConfig.luau` — 7-Day schedule (`$150` → `$15,000 + 50 Wins` Grand Prize), policy `UTC_DAY_NO_STREAK_PENALTY` (missing a day resumes at the next unclaimed day; wraps Day 7 → Day 1).
+  - `ServerScriptService/Modules/QuestService.luau` — Server-only `RecordEvent`, controllable-clock `EnsurePeriodsInData`, atomic `ClaimQuest` (auto-progresses Weekly `DailyQuestsClaimed`).
+  - `ServerScriptService/Modules/AchievementService.luau` — Server-only `RecordMetric` (never resets on Rebirth), automatic `AchievementUnlocked` toast, atomic `ClaimAchievement`.
+  - `ServerScriptService/Modules/DailyRewardService.luau` — Server-only `ClaimDaily` (zero client arguments trusted; client clock completely ignored).
+- **Server Hooks & Remote Router:** Wired into `TrainingService`, `WallService`, `UpgradeService`, `GameServer` (single rate-limited `ClaimRetentionReward` remote at `4/s`, rejecting malformed payloads via `Remotes.RecordViolation`).
+- **Backups Preserved (12 Total in `ServerStorage`):** `Phase1_Backup` through `Phase6B_PreRetention_Backup`.
+
+### 3. UI Integration (Preserving Approved Phase 6A.2 HUD)
+- Added **one compact `REWARDS` button** (`LayoutOrder = 5` in `ActionDock`) with a server-authoritative claimable count badge (`RetentionClaimableCount`).
+- Added responsive 3-tab `Window_Retention` (`Quests`, `Achieve`, `Daily`) built on `ShopUIKit` with vertical scrolling, accessible `50×50` red `X` close button, and clean Portrait header (`SubInfo` hidden on `PhonePortrait` for zero overlap).
+- **Live Screenshots Published:**
+  - `2_Roblox_Screenshots/16_Phase6B_Desktop_Regression.jpg`
+  - `2_Roblox_Screenshots/17_Phase6B_Quests_Tab.jpg`
+  - `2_Roblox_Screenshots/18_Phase6B_Achievements_Tab.jpg`
+  - `2_Roblox_Screenshots/19_Phase6B_Daily_Rewards_Tab.jpg`
+  - `2_Roblox_Screenshots/20_Phase6B_Phone_Portrait_Rewards.jpg`
+
+### 4. Honest Status Summary (`PASS` vs `BLOCKED`)
+- **Backend, Security, Controllable-Clock Resets & Live Isolated DataStore (`ArmStrength_PersistenceTest_Isolated_v1`):** **17 / 17 PASS** (0 console errors; production player records untouched; isolated test key deleted & verified `NIL`).
+- **4-Resolution UI Layout QA (`Desktop 1623×754`, `Tablet 1024×768`, `PhoneLandscape 844×390`, `PhonePortrait 390×844`):** **4 / 4 PASS** (Desktop native; Phone/Tablet via simulated Play-mode viewport stage).
+- **Native Roblox Studio Device Emulator:** **BLOCKED** (Studio MCP does not expose a Device Emulator resolution toggle).
+- **Figma MCP Phase 6B Frame Creation:** **BLOCKED** (Figma Starter plan MCP rate limit).
