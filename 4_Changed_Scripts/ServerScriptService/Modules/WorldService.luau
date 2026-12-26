@@ -122,6 +122,8 @@ function WorldService.TryTravel(player: Player, targetWorldId: any, skipRateLimi
 	player:SetAttribute("CurrentWorld", targetWorldId)
 	PlayerDataService.RefreshReplicatedStats(player)
 
+	-- StreamingEnabled safety: pre-stream destination chunk before teleporting across 1,400 studs
+	pcall(function() player:RequestStreamAroundAsync(worldCfg.SpawnCFrame.Position) end)
 	char:PivotTo(worldCfg.SpawnCFrame)
 
 	Remotes.Get("FeedbackEvent"):FireClient(player, {
@@ -154,7 +156,9 @@ local function onCharacterAdded(player: Player, char: Model)
 	if hrp and char.Parent and (activeWorldByPlayer[player] or 1) == worldId then
 		task.wait(0.15)
 		if char.Parent and (activeWorldByPlayer[player] or 1) == worldId then
-			char:PivotTo(worldCfg.SpawnCFrame)
+			-- StreamingEnabled safety: pre-stream destination chunk before teleporting across 1,400 studs
+	pcall(function() player:RequestStreamAroundAsync(worldCfg.SpawnCFrame.Position) end)
+	char:PivotTo(worldCfg.SpawnCFrame)
 		end
 	end
 end

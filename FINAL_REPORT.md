@@ -147,3 +147,38 @@ All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
 - **4-Resolution UI Layout QA (`Desktop 1623×754`, `Tablet 1024×768`, `PhoneLandscape 844×390`, `PhonePortrait 390×844`):** **4 / 4 PASS** (Desktop native; Phone/Tablet via simulated Play-mode viewport stage).
 - **Native Roblox Studio Device Emulator:** **BLOCKED** (Studio MCP does not expose a Device Emulator resolution toggle).
 - **Figma MCP Phase 6B Frame Creation:** **BLOCKED** (Figma Starter plan MCP rate limit).
+
+---
+
+## H. Phase 7A — World 2: Volcanic Foundry (Spatial Relocation, Streaming Hardening & Functional Graybox)
+
+### 1. Spatial, Terrain & Dependency Audit (Why `X=360` Was Replaced With `X=1400`)
+- **Conflict Caught at Graybox Gate:** Original Phase 5A `W2_ORIGIN = (360, 0, 0)` physically overlapped **129 existing World 1 parts** (`Arena.05_GrayboxExpansion` / `06_ModularEnvironment.05_EastFinishDistrict` / `FarSea` extending to `X = 1062`).
+- **Verified Relocation to `W2_ORIGIN = Vector3.new(1400, 0, 0)`:**
+  - Full footprint audit (`X ∈ [1220..1620]`, `Y ∈ [-100..200]`, `Z ∈ [-180..180]`): **`0` overlapping BaseParts**, **`0` Terrain/water voxels**, **`203 studs`** clear of `FarSea`'s East edge (`X = 1062`).
+  - Project-wide coordinate dependency scan across all scripts: **`0` hardcoded `360` world coordinates** outside `WorldConfig.luau:86`.
+- **Streaming Hardening (`StreamingEnabled = true`, `StreamingTargetRadius = 1024`):**
+  - Added `pcall(function() player:RequestStreamAroundAsync(worldCfg.SpawnCFrame.Position) end)` right before `char:PivotTo(worldCfg.SpawnCFrame)` in `WorldService.luau` so traveling 1,400 studs from World 1 pre-streams the destination deck before teleport.
+  - Set `ModelStreamingMode = Enum.ModelStreamingMode.Atomic` on all 11 World 2 gameplay models (3 Dummies, 3 Equipment Stations, 5 Volcanic Walls).
+
+### 2. Phase 7A Graybox Deliverables & Exact Changes
+- **Backups Preserved:** **15** in `ServerStorage` (added `Phase7A_PreWorld2_Backup` & `Phase7A_PreRelocation_Backup`).
+- **Workspace Container:** `Workspace.World2_VolcanicFoundry` (`100 BaseParts` total vs. `<= 650` budget, `0` unanchored, `6` local `PointLight`s with `Shadows = false`, global `Lighting` untouched).
+  - `01_Layout`: Flat basalt/slate main plaza deck (`Y = 0`), raised `1.5-stud` Heavy Equipment Forge Deck + `0.75-stud` step, `W2_SpawnPad` (`1400, 0, 0`), `W1_ReturnPad` (`1400, 0, 22`), invisible perimeter safety walls.
+  - `02_Primary` / `03_Scenery` / `04_Detail`: Central Foundry Fortress & Anvil Monument placeholder, `BREAK WALLS` Entry Arch (`16W × 14H`), zone signs, lava moat & stepped basalt cliff masses.
+  - `TrainingDummies`: `W2_Dummy_1..3` (`+5 Base STR`, exact `WorldConfig` positions).
+  - `TrainingActivities`: `W2_VolcanicDumbbell` (`+8`), `W2_MagmaPullUpBar` (`+14`), `W2_CorePressMachine` (`+24`).
+  - `BreakableWalls`: `W2_Wall_1..5` (Basalt, Magma Brick, Titanium Alloy, Solar Crystal, Core Reactor) with `BreakablePart = true`, `WallPrompt`, and `WallStatusGui`.
+- **Scripts Modified:**
+  - `ReplicatedStorage/Modules/WorldConfig.luau` (`W2_ORIGIN = Vector3.new(1400, 0, 0)`).
+  - `ServerScriptService/Modules/WorldService.luau` (added `RequestStreamAroundAsync` before `PivotTo`).
+  - `StarterPlayer/StarterPlayerScripts/PunchClient.luau` (multi-world target scan + `TrainingActivities` + `ActivityHit` feedback; World 1 behavior 100% preserved).
+- **Phase 7B Gate Respected:** Zero Phase 7B detailed voxel modeling or Blender production builds started; awaiting user approval to begin Phase 7B.
+
+### 3. Phase 7A Live Play-Mode Screenshots & Spec Published
+- `PHASE7_VOLCANIC_FOUNDRY_SPEC.md`
+- `2_Roblox_Screenshots/00_Phase7_Visual_Reference.jpg` (Approved ChatGPT visual reference)
+- `2_Roblox_Screenshots/21_Phase7A_Graybox_Spawn_Overview.jpg`
+- `2_Roblox_Screenshots/22_Phase7A_Graybox_TopDown_Layout.jpg`
+- `2_Roblox_Screenshots/23_Phase7A_Graybox_Training_And_Equip.jpg`
+- `2_Roblox_Screenshots/24_Phase7A_Graybox_Volcanic_Walls.jpg`

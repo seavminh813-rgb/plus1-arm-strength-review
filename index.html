@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>+1 Arm Strength — Phase 5–6B Review Package</title>
+<title>+1 Arm Strength — Phase 5–7A Review Package</title>
 <style>
   :root {
     --bg: #0d1322; --panel: #151e34; --card: #1c2742; --border: #2c3b61;
@@ -43,13 +43,14 @@
 <body>
 <header>
   <div class="wrap" style="padding:0 24px;">
-    <h1>+1 Arm Strength — Phase 5–6B Review Package</h1>
-    <p style="margin:0;">Read-only online review hub for independent architecture, UI, economy, retention, and persistence review (Roblox Place ID 99830697594075).</p>
+    <h1>+1 Arm Strength — Phase 5–7A Review Package</h1>
+    <p style="margin:0;">Read-only online review hub for independent architecture, UI, economy, retention, persistence, and World 2 graybox review (Roblox Place ID 99830697594075 — Private / Unpublished).</p>
     <div class="badges">
       <span class="badge ok">DataStore Persistence: LIVE PASS (Schema v5)</span>
+      <span class="badge ok">Phase 7A Graybox: VERIFIED AT X=1400 (100 Parts)</span>
       <span class="badge ok">Play-Mode Console: 0 Errors</span>
-      <span class="badge ok">Phase 6B: Quests, Achievements &amp; Daily Rewards</span>
-      <span class="badge">12 Studio Backups Preserved</span>
+      <span class="badge">15 Studio Backups Preserved</span>
+      <span class="badge"><a href="PHASE7_VOLCANIC_FOUNDRY_SPEC.md">Read Phase 7 Spec</a></span>
       <span class="badge"><a href="FINAL_REPORT.md">Read FINAL_REPORT.md</a></span>
       <span class="badge"><a href="5_Runtime_Test_Results/RUNTIME_AND_PERSISTENCE_LOG.md">Read Runtime Test Log</a></span>
     </div>
@@ -107,6 +108,16 @@
     <div class="card"><img src="2_Roblox_Screenshots/20_Phase6B_Phone_Portrait_Rewards.jpg" alt="Phase 6B Phone Portrait Rewards"><div class="card-body"><div class="card-title">20 — Phone Portrait 390×844 Rewards Window (Sim Viewport)</div><div class="card-links"><a href="2_Roblox_Screenshots/20_Phase6B_Phone_Portrait_Rewards.jpg">Direct JPG</a></div></div></div>
   </div>
 
+  <h2>2D. Phase 7A — World 2: Volcanic Foundry (Visual Reference &amp; Functional Graybox at X=1400)</h2>
+  <p>Relocated cleanly from conflicting <code>X=360</code> (129 World 1 overlaps) to verified <strong><code>W2_ORIGIN = (1400, 0, 0)</code></strong> (<strong>0 overlaps</strong>, <strong>0 Terrain voxels</strong>, 203 studs past <code>FarSea</code>). Built as a <strong>100-part</strong> functional graybox (<code>&lt;= 650</code> budget, 6 local <code>PointLight</code>s, global <code>Lighting</code> untouched, <code>Atomic</code> streaming + <code>RequestStreamAroundAsync</code>) — awaiting approval to begin Phase 7B voxel polish &amp; 4 Blender hero assets. Full spec: <a href="PHASE7_VOLCANIC_FOUNDRY_SPEC.md">PHASE7_VOLCANIC_FOUNDRY_SPEC.md</a>.</p>
+  <div class="grid">
+    <div class="card"><img src="2_Roblox_Screenshots/00_Phase7_Visual_Reference.jpg" alt="Phase 7 Visual Reference"><div class="card-body"><div class="card-title">Approved Visual Reference — Volcanic Foundry (ChatGPT)</div><div class="card-links"><a href="2_Roblox_Screenshots/00_Phase7_Visual_Reference.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/21_Phase7A_Graybox_Spawn_Overview.jpg" alt="Phase 7A Spawn Overview"><div class="card-body"><div class="card-title">21 — Phase 7A Graybox: Spawn Plaza, Monument &amp; Wall Arch</div><div class="card-links"><a href="2_Roblox_Screenshots/21_Phase7A_Graybox_Spawn_Overview.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/22_Phase7A_Graybox_TopDown_Layout.jpg" alt="Phase 7A Top-Down Layout"><div class="card-body"><div class="card-title">22 — Phase 7A Graybox: Top-Down Master Layout (X=1400)</div><div class="card-links"><a href="2_Roblox_Screenshots/22_Phase7A_Graybox_TopDown_Layout.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/23_Phase7A_Graybox_Training_And_Equip.jpg" alt="Phase 7A Training & Equip"><div class="card-body"><div class="card-title">23 — Phase 7A Graybox: 3 Foundry Dummies &amp; 3 Equipment Stations</div><div class="card-links"><a href="2_Roblox_Screenshots/23_Phase7A_Graybox_Training_And_Equip.jpg">Direct JPG</a></div></div></div>
+    <div class="card"><img src="2_Roblox_Screenshots/24_Phase7A_Graybox_Volcanic_Walls.jpg" alt="Phase 7A Volcanic Walls"><div class="card-body"><div class="card-title">24 — Phase 7A Graybox: BREAK WALLS Arch &amp; 5 Volcanic Walls</div><div class="card-links"><a href="2_Roblox_Screenshots/24_Phase7A_Graybox_Volcanic_Walls.jpg">Direct JPG</a></div></div></div>
+  </div>
+
   <h2>3. Before vs. After Comparison</h2>
   <div class="grid-2">
     <div class="card"><img src="3_Before_After/01_BEFORE_Phase1_MVP_HUD_and_Arena.jpg" alt="Before Phase 1"><div class="card-body"><div class="card-title">BEFORE — Phase 1 MVP Prototype</div><div class="card-links"><a href="3_Before_After/01_BEFORE_Phase1_MVP_HUD_and_Arena.jpg">Direct JPG</a></div></div></div>
@@ -123,11 +134,12 @@
       <tr><td>Phase 6A Live UI &amp; Remotes (Play Mode)</td><td class="pass">7 / 7 PASS</td><td>All 5 HUD/menu containers mounted in viewport bounds, <code>RequestWorldTravel(2)</code> &amp; <code>PurchaseUpgrade("World2Equip")</code> server rejections displayed in ToastBanner, <strong>0 console errors</strong>.</td></tr>
       <tr><td>Phase 6B Retention Backend, Security &amp; Live DataStore (Schema v5)</td><td class="pass">17 / 17 PASS</td><td>Live Client→Server <code>TrainPunch</code> hook + fake/clock-spoof claim rejection, live Day 1 Daily claim (+$150) &amp; same-day duplicate block, controllable-clock Daily/Weekly resets &amp; missed-day continuation, Rebirth permanence, and live <code>ArmStrength_PersistenceTest_Isolated_v1</code> v4→v5 migration, session lock/release, uncached reconnect read-back &amp; <code>NIL</code> cleanup.</td></tr>
       <tr><td>Phase 6B 4-Resolution UI QA (Rewards Window)</td><td class="pass">4 / 4 PASS</td><td>Desktop Native (1623×754), Tablet (1024×768), Phone Landscape (844×390), and Phone Portrait (390×844) verified in-bounds with scrolling &amp; 50×50 close button. <em>(Native Studio Device Emulator &amp; Figma Starter MCP remain honestly flagged as BLOCKED.)</em></td></tr>
+      <tr><td>Phase 7A World 2 Relocation, Streaming &amp; Graybox QA (Play Mode)</td><td class="pass">8 / 8 PASS</td><td>0 spatial/Terrain overlaps at <code>X=1400</code>, spawn raycast hits <code>W2_SpawnPad</code> (<code>Y=0.25</code>), <code>BaseParts=100/650</code>, <code>PointLights=6/12</code>, all 11 gameplay models <code>Atomic</code> &amp; aligned, <code>RequestStreamAroundAsync</code> (<code>0.02s</code>), locked-world travel blocked, World 1 training regression &amp; global <code>Lighting</code> preserved (<strong>0 console errors</strong>).</td></tr>
     </tbody>
   </table>
-  <p>Full logs &amp; simulation scripts: <a href="5_Runtime_Test_Results/RUNTIME_AND_PERSISTENCE_LOG.md">RUNTIME_AND_PERSISTENCE_LOG.md</a> · <a href="5_Runtime_Test_Results/phase5d_stress_sim.py">phase5d_stress_sim.py</a> · <a href="5_Runtime_Test_Results/phase5c_economy_audit.py">phase5c_economy_audit.py</a></p>
+  <p>Full logs &amp; simulation scripts: <a href="5_Runtime_Test_Results/RUNTIME_AND_PERSISTENCE_LOG.md">RUNTIME_AND_PERSISTENCE_LOG.md</a> · <a href="PHASE7_VOLCANIC_FOUNDRY_SPEC.md">PHASE7_VOLCANIC_FOUNDRY_SPEC.md</a> · <a href="5_Runtime_Test_Results/phase5d_stress_sim.py">phase5d_stress_sim.py</a> · <a href="5_Runtime_Test_Results/phase5c_economy_audit.py">phase5c_economy_audit.py</a></p>
 
-  <h2>5. Live Luau Source Scripts (19 Files)</h2>
+  <h2>5. Live Luau Source Scripts (20 Files)</h2>
   <div class="scripts-grid">
     <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/GameConfig.luau">GameConfig.luau<span>ReplicatedStorage/Modules — Schema v5, ClaimRetentionReward, W1/W2 upgrades, Tempering, Rebirth</span></a>
     <a class="script-link" href="4_Changed_Scripts/ReplicatedStorage/Modules/QuestConfig.luau">QuestConfig.luau<span>ReplicatedStorage/Modules — Phase 6B Daily &amp; Weekly Quests + UTC period keys</span></a>
@@ -148,6 +160,7 @@
     <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/ChallengeService.luau">ChallengeService.luau<span>ServerScriptService/Modules — Pluggable non-wall challenge coordinator</span></a>
     <a class="script-link" href="4_Changed_Scripts/ServerScriptService/Modules/UpgradeService.luau">UpgradeService.luau<span>ServerScriptService/Modules — Atomic purchases, equipment, Tempering, Rebirth &amp; Phase 6B hooks</span></a>
     <a class="script-link" href="4_Changed_Scripts/StarterPlayer/StarterPlayerScripts/HUDClient.luau">HUDClient.luau<span>StarterPlayerScripts — Phase 6B Responsive HUD + 3-Tab Rewards Window (Quests/Achieve/Daily)</span></a>
+    <a class="script-link" href="4_Changed_Scripts/StarterPlayer/StarterPlayerScripts/PunchClient.luau">PunchClient.luau<span>StarterPlayerScripts — Multi-world target finder (W1+W2 Dummies, Equipment, Walls) &amp; 5-phase punches</span></a>
   </div>
 </main>
 </body>

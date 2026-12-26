@@ -1,4 +1,4 @@
-# +1 Arm Strength — Runtime Test Results & Live Persistence Log (Phases 5A–6B)
+# +1 Arm Strength — Runtime Test Results & Live Persistence Log (Phases 5A–7A)
 
 All results below are **actual executed tests** (never simulated or assumed unless explicitly labelled as economy simulation).
 
@@ -118,3 +118,19 @@ Studio Console Output:
 [+1 Arm Strength] Server initialized successfully (Phase 6B Quests, Achievements & Daily Rewards).
 ```
 *(0 errors, 0 warnings)*
+
+---
+
+## 8. Phase 7A — World 2 Relocation, Streaming & Functional Graybox QA (Actual Executed Play-Mode Runs)
+```text
+[PASS] Spatial Audit (X=1400): PartOverlapsInFullFootprint=0, TerrainNonAirSamplesInW2=0, SeparationFromFarSeaEastEdge=203 studs
+[PASS] Coordinate Dependency Audit: 0 hardcoded 360 world coordinates outside WorldConfig.luau:86
+[PASS] P7A_01_ZeroOverlaps — Non-W2 parts in X[1220..1620] Z[-180..180] = 0
+[PASS] P7A_02_SpawnLandsOnW2Deck — Hit=W2_SpawnPad Y=0.25
+[PASS] P7A_03_BudgetsAndAnchoring — BaseParts=100/650, Unanchored=0, PointLights=6/12 (0 shadowed)
+[PASS] P7A_04_All11GameplayModelsAtomicAndAligned — 3 Dummies + 3 Equipment + 5 Walls verified Atomic & aligned at X=1400
+[PASS] P7A_05_RequestStreamAroundAsync — Streamed (1400,4,0) in 0.02s (OK)
+[PASS] P7A_06_World1AndLightingPreserved — W1_Parts=1112, Brightness=2.85, ClockTime=14.3
+[PASS] CLIENT_REGRESSION_AND_STREAMING_PASS | WorldLocked=true | W1_Train STR 36->38 (TrainHit=true) | ClientStreamedW2Parts=87
+```
+*(0 errors, 0 warnings; visual note logged for Phase 7B: lower WallStatusGui MaxDistance from 90 to 55 so distant wall labels never stack horizontally from spawn.)*

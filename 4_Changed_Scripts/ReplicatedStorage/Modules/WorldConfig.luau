@@ -83,7 +83,7 @@ for _, w in ipairs(GameConfig.Walls) do
 end
 
 -- World 2 (Volcanic Foundry) — logical destinations & balanced progression data (no decorative map built in Phase 5A)
-local W2_ORIGIN = Vector3.new(360, 0, 0)
+local W2_ORIGIN = Vector3.new(1400, 0, 0)
 
 local w2Dummies: { DummyDef } = {
 	{
@@ -287,3 +287,4 @@ function WorldConfig.IsPositionInWorld(worldId: number, position: Vector3): bool
 end
 
 return WorldConfig
+
