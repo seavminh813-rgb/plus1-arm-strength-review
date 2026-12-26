@@ -214,3 +214,31 @@ All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
   1. In Roblox Studio, open **File → Import 3D**, multi-select all 22 files in `glb_exports/`, import with **Scale = Studs**, **Pivot = Scene Origin**, **Anchored**, **Keep Materials**, and move the imported models into `ServerStorage.VolcanicFoundry_Kit`.
   2. Run `require(game.ServerStorage.VolcanicFoundry_ImportSetup).AssembleStaging()` in Studio Command Bar and visually inspect / Play-test `Workspace.World2_VolcanicFoundry_Staging`.
   3. Run `require(game.ServerStorage.VolcanicFoundry_ImportSetup).SwapStagingToLive()` to swap the Blender World 2 live (automatically archiving the Phase 7A graybox into `ServerStorage.Phase7A_Graybox_Rollback`).
+
+---
+
+## J. Complete Stud UI Rebuild (Stud UI Clean Roblox Design System)
+
+### 1. Skills & Reference Files Inspected
+- Installed skill: `C:/Users/User/.gemini/config/skills/stud-ui-clean-roblox/` (`SKILL.md`, `src/StudUI.luau`, `src/StudMotion.luau`, `src/CheckUIIcons.luau`, `references/design-tokens.md`, `references/layouts-and-archetypes.md`, `references/motion-and-sound.md`, `references/icons-and-assets.md`, `references/icon-catalog.md`, `references/checklist.md`, `examples/01..06`, and reference screenshots `01`, `03`, `04`, `06`, `07`, `10`, `20`, `21`).
+- Supporting UI guidance: `fwjelaa-ui-builder`, `roblox-ui-builder`, and `roblox-ai-dev-knowledge-system/01_SPECIALIZED_PLAYBOOKS/06_UI_UX.md`.
+
+### 2. Modules Installed & Edit-Mode Architecture
+- **Backup Created:** `ServerStorage.Phase8_PreStudUIRebuild_Backup` (**17 total backups** in `ServerStorage`; legacy `HUDClient` disabled for instant rollback, never overlapping the new UI).
+- **Kit Modules Installed in `ReplicatedStorage`:** `StudUI.luau`, `StudMotion.luau`, `CheckUIIcons.luau` (46 curated, 100% verified `1st Outline` icons from `src/CheckUIIcons.luau`).
+- **Reusable Edit-Mode Builder:** `ServerStorage.StudUIBuilder.luau` builds **8 `ScreenGui`s** (`2,817` total instances vs ~7,700 in the reference game) directly into `StarterGui` (zero per-spawn rebuilds):
+  1. `ArmStrengthHUD` (DisplayOrder 4) — Evolution progress bar, 2×3 3D stud nav tiles + `Daily Rewards` wide button with pulsing `NotifBadge`s, lime `MoneyText` Cash + Strength + Spendable Wins + separate Lifetime `TotalWins`, and mobile-safe `PUNCH!` button (`PunchClient` contract 100% preserved).
+  2. `MenuUpgrades` (DisplayOrder 10) — Procedural pink stud header, 4 chunky right-outside tabs (`Core`, `W2`, `Equip`, `Temper`), rarity `StudPanel` product cards with glossy purchase buttons.
+  3. `MenuWorlds` (DisplayOrder 10) — Blue stud header, `Lifetime TotalWins` pill on header seam, lime `Meadow Plaza` vs amber `Volcanic Foundry` `StudPanel` cards.
+  4. `MenuRebirth` (DisplayOrder 11) — Purple stud header, `Rebirth N` → `Rebirth N+1` lime stud panels, dual Strength & Spendable Wins progress bars, Resets vs Kept summary, and inline Confirm/Cancel flow.
+  5. `MenuQuests` (DisplayOrder 11) — Gold stud header, `Daily` & `Weekly` chunky tabs, live progress bars & claim buttons.
+  6. `MenuAchievements` (DisplayOrder 11) — Blue stud header, all 12 permanent milestones with category tags & progress bars.
+  7. `MenuDaily` (DisplayOrder 11) — Blue stud header, 3×2 cyan/violet/amber stud tile grid + Rainbow Day 7 Hero Tile (`OP` sticker), spinning sunbursts, live `DailyRewardConfig` schedule.
+  8. `Recompenses` (DisplayOrder 40, never hidden by `Motion.Window`) — Gold `StudPanel` Reward Banner + `ToastPill` notifications.
+- **Runtime Controller:** `StarterPlayerScripts.StudHUDController.luau` wires all 8 `ScreenGui`s to `StudMotion` (hover `1.04–1.06`, press `0.92`, Back-Out release, bounce open/close, `BlurEffect` `18.0`, `FOV +8`, shared-table HUD hide/restore across direct menu switches, single `RenderStepped` idle loop) and all 5 server-authoritative remotes (`PurchaseUpgrade`, `ToggleAutoTrain`, `RequestRebirth`, `RequestWorldTravel`, `ClaimRetentionReward`).
+
+### 3. Live Play-Mode QA & Visual Bugs Caught + Fixed
+- **Visual Catch #1 (Fixed):** `MenuUpgrades` private external `ShopHeader` / rarity panel textures did not load in this place → replaced with procedural pink stud header and procedural rarity `UI.StudPanel`s, re-verified in `26_StudUI_Upgrades_Core.jpg`.
+- **Runtime Catch #2 (Fixed):** Direct menu switching (`MenuUpgrades → MenuWorlds → Close`) left `ArmStrengthHUD` hidden due to per-window `hidden` tables → fixed in `StudMotion.Window` via shared `sharedHidden` table, verified `HUDRestored=true | BlurAfterClose=0.0`.
+- **Live Server Rejection & 4-Viewport QA:** `0 console errors`; insufficient Cash (`Need $3200 Cash!`), locked World 2 (`Need 150 Lifetime TotalWins for Volcanic Foundry!`), and `PhonePortrait (390×844)`, `PhoneLandscape (844×390)`, `Tablet (1024×768)` all `InBounds=true`, `JoyClear=true`, `Punch >= 52px` tall.
+- **Honest Blockers:** Native Studio Device Emulator GUI toggle & Figma Starter MCP rate limit remain `BLOCKED` (real-device phone testing not performed).

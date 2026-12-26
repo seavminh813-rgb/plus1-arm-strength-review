@@ -146,3 +146,21 @@ Studio Console Output:
 [PASS] Studio Backup & Staging Script: ServerStorage.Phase7B_PreBlenderRebuild_Backup created (16 total backups); ServerStorage.VolcanicFoundry_ImportSetup compile-verified (IMPORT_SETUP_COMPILED_OK | WallGuisTightenedTo55=5)
 [BLOCKED — Manual Studio UI Step] Final .glb Cloud Upload: Studio MCP has no API to upload local .glb files to Roblox Cloud Asset IDs. Creator runs File -> Import 3D into ServerStorage.VolcanicFoundry_Kit, then AssembleStaging() -> Play-test -> SwapStagingToLive().
 ```
+
+---
+
+## 10. Complete Stud UI Rebuild — Live Play-Mode & 4-Viewport QA Log
+```text
+[PASS] Backup Created: ServerStorage.Phase8_PreStudUIRebuild_Backup (17 total backups; legacy HUDClient disabled)
+[PASS] Kit Modules Installed: ReplicatedStorage.StudUI (43,885 B), StudMotion (13,431 B), CheckUIIcons (46 verified 1st Outline icons)
+[PASS] Edit-Mode Build: ServerStorage.StudUIBuilder generated 8 ScreenGuis (2,817 total instances) into StarterGui
+[PASS] Live Play-Mode Boot: "[+1 Arm Strength] StudHUDController initialized (8 Stud UI ScreenGuis active)." (0 errors, 0 warnings)
+[PASS] Motion.Window Open/Switch/Restore: Blur=18.0 -> 0.0, FOV=70 -> 78 -> 70, direct switch MenuUpgrades -> MenuWorlds -> Close restores ArmStrengthHUD=true
+[PASS] Live Server-Authoritative Remote Rejections: PurchaseUpgrade("Gloves") -> Cash 630->630 ("Need $3200 Cash!"); RequestWorldTravel(2) -> "Need 150 Lifetime TotalWins for Volcanic Foundry!"
+[PASS] 4-Viewport Responsive QA (Simulated Play-Mode Stage):
+       - PhonePortrait_390x844:  InBounds=true | Punch=144x54 | JoyClear=true
+       - PhoneLandscape_844x390: InBounds=true | Punch=137x52 | JoyClear=true
+       - Tablet_1024x768:        InBounds=true | Punch=166x63 | JoyClear=true
+       - Desktop Native:         11/11 live Play-mode screenshots captured & inspected
+[BLOCKED] Native Studio Device Emulator GUI toggle (Studio MCP limitation) & Figma Starter MCP call limit (real-device phone testing not performed)
+```
