@@ -134,3 +134,15 @@ Studio Console Output:
 [PASS] CLIENT_REGRESSION_AND_STREAMING_PASS | WorldLocked=true | W1_Train STR 36->38 (TrainHit=true) | ClientStreamedW2Parts=87
 ```
 *(0 errors, 0 warnings; visual note logged for Phase 7B: lower WallStatusGui MaxDistance from 90 to 55 so distant wall labels never stack horizontally from spawn.)*
+
+---
+
+## 9. Phase 7B — Blender 5.3 Volcanic Foundry Rebuild, Visual QA & Studio Staging Log
+```text
+[PASS] Blender 5.3.0 Compatibility Test: Blender 5.3.0 (hash 02f0899d78e3), AVAILABLE_ENGINES=['BLENDER_EEVEE'], SampleBasaltBlock.glb (3,604 B, 0.17s) + SampleBasaltBlock_render.png (174,086 B)
+[PASS] Master Scene Build: Plus1_ArmStrength_VolcanicFoundry_Master.blend (324,040 B), 11 organized collections
+[PASS] Modular GLB Export: 22/22 .glb assets exported, 22,568 total triangles (max single mesh W2_Main_Architecture = 3,828 tris << 20,000 limit)
+[PASS] Visual QA Pass #1 -> #2 (11 EEVEE 1280x720 Renders): Fixed crane jib alignment (connected mast -> jib -> pulley -> cable -> load), fixed Pull-Up Frame camera framing, fixed Wall Destruction Lane camera occlusion — all 11 renders verified clean
+[PASS] Studio Backup & Staging Script: ServerStorage.Phase7B_PreBlenderRebuild_Backup created (16 total backups); ServerStorage.VolcanicFoundry_ImportSetup compile-verified (IMPORT_SETUP_COMPILED_OK | WallGuisTightenedTo55=5)
+[BLOCKED — Manual Studio UI Step] Final .glb Cloud Upload: Studio MCP has no API to upload local .glb files to Roblox Cloud Asset IDs. Creator runs File -> Import 3D into ServerStorage.VolcanicFoundry_Kit, then AssembleStaging() -> Play-test -> SwapStagingToLive().
+```

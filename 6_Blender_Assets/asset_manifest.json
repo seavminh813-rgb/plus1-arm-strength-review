@@ -1,0 +1,320 @@
+{
+  "master_blend": "C:\\Users\\User\\.gemini\\antigravity\\scratch\\Phase7B_VolcanicFoundry\\Plus1_ArmStrength_VolcanicFoundry_Master.blend",
+  "blender_version": "5.3.0",
+  "w2_origin_roblox": [
+    1400,
+    0,
+    0
+  ],
+  "total_triangles": 22568,
+  "assets": [
+    {
+      "name": "W2_Volcanic_Terrain_Cliffs",
+      "collection": "Terrain",
+      "glb": "glb_exports/W2_Volcanic_Terrain_Cliffs.glb",
+      "bytes": 111364,
+      "triangles": 1056,
+      "vertices": 576,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        30.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Main_Architecture",
+      "collection": "Main_Architecture",
+      "glb": "glb_exports/W2_Main_Architecture.glb",
+      "bytes": 330312,
+      "triangles": 3828,
+      "vertices": 2088,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Foundry_Fortress",
+      "collection": "Foundry_Fortress",
+      "glb": "glb_exports/W2_Foundry_Fortress.glb",
+      "bytes": 284100,
+      "triangles": 3256,
+      "vertices": 1776,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        0.0,
+        0.0,
+        -40.0
+      ]
+    },
+    {
+      "name": "W2_Spawn_Plaza",
+      "collection": "Spawn_Plaza",
+      "glb": "glb_exports/W2_Spawn_Plaza.glb",
+      "bytes": 69340,
+      "triangles": 440,
+      "vertices": 240,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "Hero_ForgedFist_AnvilMonument",
+      "collection": "Spawn_Plaza",
+      "glb": "glb_exports/Hero_ForgedFist_AnvilMonument.glb",
+      "bytes": 110212,
+      "triangles": 968,
+      "vertices": 528,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        0.0,
+        0.0,
+        -24.0
+      ]
+    },
+    {
+      "name": "W2_Training_Area",
+      "collection": "Training_Area",
+      "glb": "glb_exports/W2_Training_Area.glb",
+      "bytes": 78380,
+      "triangles": 572,
+      "vertices": 312,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        -30.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "Hero_Volcanic_Dumbbell_Rack",
+      "collection": "Equipment",
+      "glb": "glb_exports/Hero_Volcanic_Dumbbell_Rack.glb",
+      "bytes": 74624,
+      "triangles": 524,
+      "vertices": 292,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        -44.0,
+        1.5,
+        -20.0
+      ]
+    },
+    {
+      "name": "Hero_Magma_PullUp_Frame",
+      "collection": "Equipment",
+      "glb": "glb_exports/Hero_Magma_PullUp_Frame.glb",
+      "bytes": 90788,
+      "triangles": 696,
+      "vertices": 380,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        -50.0,
+        1.5,
+        0.0
+      ]
+    },
+    {
+      "name": "Hero_Core_Press_Machine",
+      "collection": "Equipment",
+      "glb": "glb_exports/Hero_Core_Press_Machine.glb",
+      "bytes": 105588,
+      "triangles": 928,
+      "vertices": 508,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        -44.0,
+        1.5,
+        20.0
+      ]
+    },
+    {
+      "name": "W2_Wall_1_Basalt_Frame",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_1_Basalt_Frame.glb",
+      "bytes": 58176,
+      "triangles": 308,
+      "vertices": 168,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        24.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_1_Basalt_Breakable",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_1_Basalt_Breakable.glb",
+      "bytes": 95044,
+      "triangles": 792,
+      "vertices": 432,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        24.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_2_MagmaBrick_Frame",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_2_MagmaBrick_Frame.glb",
+      "bytes": 26000,
+      "triangles": 308,
+      "vertices": 168,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        44.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_2_MagmaBrick_Breakable",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_2_MagmaBrick_Breakable.glb",
+      "bytes": 63112,
+      "triangles": 792,
+      "vertices": 432,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        44.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_3_TitaniumAlloy_Frame",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_3_TitaniumAlloy_Frame.glb",
+      "bytes": 26264,
+      "triangles": 308,
+      "vertices": 168,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        64.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_3_TitaniumAlloy_Breakable",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_3_TitaniumAlloy_Breakable.glb",
+      "bytes": 94916,
+      "triangles": 792,
+      "vertices": 432,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        64.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_4_SolarCrystal_Frame",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_4_SolarCrystal_Frame.glb",
+      "bytes": 26008,
+      "triangles": 308,
+      "vertices": 168,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        84.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_4_SolarCrystal_Breakable",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_4_SolarCrystal_Breakable.glb",
+      "bytes": 63120,
+      "triangles": 792,
+      "vertices": 432,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        84.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_5_CoreReactor_Frame",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_5_CoreReactor_Frame.glb",
+      "bytes": 26008,
+      "triangles": 308,
+      "vertices": 168,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        104.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Wall_5_CoreReactor_Breakable",
+      "collection": "Wall_Destruction",
+      "glb": "glb_exports/W2_Wall_5_CoreReactor_Breakable.glb",
+      "bytes": 63056,
+      "triangles": 792,
+      "vertices": 432,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        104.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Lava_Environment",
+      "collection": "Lava_Environment",
+      "glb": "glb_exports/W2_Lava_Environment.glb",
+      "bytes": 80608,
+      "triangles": 588,
+      "vertices": 328,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        30.0,
+        0.0,
+        -0.0
+      ]
+    },
+    {
+      "name": "W2_Industrial_Props",
+      "collection": "Industrial_Props",
+      "glb": "glb_exports/W2_Industrial_Props.glb",
+      "bytes": 86780,
+      "triangles": 644,
+      "vertices": 352,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        40.0,
+        0.0,
+        -34.0
+      ]
+    },
+    {
+      "name": "W2_Lighting_And_Railings",
+      "collection": "Lighting_Props",
+      "glb": "glb_exports/W2_Lighting_And_Railings.glb",
+      "bytes": 300988,
+      "triangles": 3568,
+      "vertices": 2016,
+      "under_20k_limit": true,
+      "roblox_offset_from_w2_origin": [
+        0.0,
+        0.0,
+        -0.0
+      ]
+    }
+  ]
+}

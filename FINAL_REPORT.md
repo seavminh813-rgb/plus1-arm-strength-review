@@ -182,3 +182,35 @@ All 13 live `.luau` scripts are exported directly in `4_Changed_Scripts/`:
 - `2_Roblox_Screenshots/22_Phase7A_Graybox_TopDown_Layout.jpg`
 - `2_Roblox_Screenshots/23_Phase7A_Graybox_Training_And_Equip.jpg`
 - `2_Roblox_Screenshots/24_Phase7A_Graybox_Volcanic_Walls.jpg`
+
+---
+
+## I. Phase 7B — Full Blender 5.3 Volcanic Foundry Rebuild (`6_Blender_Assets/`)
+
+### 1. Skills & Playbooks Actually Inspected & Applied
+- `C:/Users/User/.gemini/config/plugins/roblox-map-builder/skills/roblox-map-builder/SKILL.md` + `references/roblox_pipeline.md` (headless Blender modular `.glb` export, pivot-at-origin, `1 Blender meter = 1 Roblox stud`, collision proxy discipline, Studio 3D Importer boundary).
+- `C:/Users/User/.gemini/config/plugins/fwjelaa/skills/fwjelaa-blender-modeling/SKILL.md` (hard triangle budgets `<= 20k` per mesh, transform baking, manifold geometry).
+- `C:/Users/User/.gemini/config/plugins/lihfolk-stud-voxel/skills/lihfolk-stud-voxel/SKILL.md` (beveled stud-voxel proportions, recessed mortar/channels, controlled 60/30/10 palette).
+- `C:/Users/User/.gemini/config/plugins/lihfolk/skills/lihfolk-worldbuilding/SKILL.md` (3-read silhouette, landmark framing, sightlines).
+- `C:/Users/User/.gemini/config/skills/roblox-ai-dev-knowledge-system/01_SPECIALIZED_PLAYBOOKS/` (`03_MAP_ENVIRONMENT.md`, `04_BLENDER_ASSET_PRODUCTION.md`, `11_INTEGRATION_OPTIMIZATION_RELEASE.md`, `12_TESTING_SECURITY_QA.md`).
+
+### 2. Blender 5.3.0 Production Deliverables
+- **Blender Version Verified:** `Blender 5.3.0` (`hash 02f0899d78e3`), render engine `'BLENDER_EEVEE'`.
+- **Master Scene:** `Plus1_ArmStrength_VolcanicFoundry_Master.blend` (`324,040 B`), organized into **11 clean collections** (`Terrain`, `Main_Architecture`, `Foundry_Fortress`, `Spawn_Plaza`, `Training_Area`, `Equipment`, `Wall_Destruction`, `Lava_Environment`, `Industrial_Props`, `Lighting_Props`, `Collision_Reference`).
+- **22 Modular `.glb` Exports (`6_Blender_Assets/asset_manifest.json`):**
+  - **Total Scene Budget:** `22,568 triangles` across all 22 assets (`largest mesh W2_Main_Architecture = 3,828 tris`, every asset well below Roblox's `20,000`-tri single-MeshPart limit).
+  - **4 Hero Blender Assets:**
+    1. `Hero_ForgedFist_AnvilMonument` (`968 tris`, centered at `(0, 0, -24)` local / `(1400, 0, -24)` world).
+    2. `Hero_Volcanic_Dumbbell_Rack` (`524 tris`, `(-44, 1.5, -20)` local).
+    3. `Hero_Magma_PullUp_Frame` (`696 tris`, `(-50, 1.5, 0)` local).
+    4. `Hero_Core_Press_Machine` (`928 tris`, `(-44, 1.5, 20)` local).
+  - **5 Modular Breakable Walls (`W2_Wall_1..5`):** Each cleanly split into `*_Frame` (`308 tris`, permanent) + `*_Breakable` (`792 tris`, tagged `BreakablePart = true` on import so `WallService` hides/respawns the breakable core cleanly without breaking the arch frame).
+- **11 EEVEE `1280×720` QA Renders Published (`6_Blender_Assets/renders/01..11.png`):**
+  - Visual QA Pass #1 caught 3 defects (floating crane jib gap, cropped pull-up bar top in close-up, and arch pier occlusion in Wall Lane view) — **all 3 fixed, re-exported, and visually verified in Pass #2**.
+
+### 3. Honest Roblox Studio Import Status & Exact 3-Step Import Procedure
+- **Installed & Compile-Verified in Studio:** `ServerStorage.VolcanicFoundry_ImportSetup` (`4_Changed_Scripts/ServerStorage/VolcanicFoundry_ImportSetup.luau`), backed up via `ServerStorage.Phase7B_PreBlenderRebuild_Backup` (**16 total backups** preserved). Tightened `WallStatusGui.MaxDistance` from `90` to `55` on active Phase 7A walls.
+- **Platform Boundary (`BLOCKED — Manual Studio UI Step Required`):** Roblox Studio MCP does not expose an API to upload local `.glb` files into Roblox Cloud Asset IDs. Per `00_MASTER_CONSTITUTION.md` truthfulness rules, the 22 `.glb` meshes have **not** been uploaded to Roblox Cloud yet; the Phase 7A graybox remains safely live at `W2_ORIGIN = (1400, 0, 0)` until the creator imports the `.glb`s:
+  1. In Roblox Studio, open **File → Import 3D**, multi-select all 22 files in `glb_exports/`, import with **Scale = Studs**, **Pivot = Scene Origin**, **Anchored**, **Keep Materials**, and move the imported models into `ServerStorage.VolcanicFoundry_Kit`.
+  2. Run `require(game.ServerStorage.VolcanicFoundry_ImportSetup).AssembleStaging()` in Studio Command Bar and visually inspect / Play-test `Workspace.World2_VolcanicFoundry_Staging`.
+  3. Run `require(game.ServerStorage.VolcanicFoundry_ImportSetup).SwapStagingToLive()` to swap the Blender World 2 live (automatically archiving the Phase 7A graybox into `ServerStorage.Phase7A_Graybox_Rollback`).
