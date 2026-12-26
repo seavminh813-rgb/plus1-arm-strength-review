@@ -233,7 +233,7 @@ for _, c in ipairs(qstGui.Fenetre.Corps.Liste:GetChildren()) do
 	local btn = c:FindFirstChild("ClaimBtn")
 	if qId and btn and btn:IsA("ImageButton") then
 		btn.Activated:Connect(function()
-			ClaimRetentionReward:FireServer("Quest", qId)
+			ClaimRetentionReward:FireServer({ Kind = "Quest", Id = qId })
 		end)
 	end
 end
@@ -244,7 +244,7 @@ for _, c in ipairs(achGui.Fenetre.Corps.Liste:GetChildren()) do
 	local btn = c:FindFirstChild("ClaimBtn")
 	if aId and btn and btn:IsA("ImageButton") then
 		btn.Activated:Connect(function()
-			ClaimRetentionReward:FireServer("Achievement", aId)
+			ClaimRetentionReward:FireServer({ Kind = "Achievement", Id = aId })
 		end)
 	end
 end
@@ -255,7 +255,7 @@ for d = 1, 7 do
 	local btn = tile and tile:FindFirstChild("Bouton")
 	if btn and btn:IsA("ImageButton") then
 		btn.Activated:Connect(function()
-			ClaimRetentionReward:FireServer("Daily", d)
+			ClaimRetentionReward:FireServer({ Kind = "Daily", Id = d })
 		end)
 	end
 end

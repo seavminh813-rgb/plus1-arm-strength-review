@@ -164,3 +164,23 @@ Studio Console Output:
        - Desktop Native:         11/11 live Play-mode screenshots captured & inspected
 [BLOCKED] Native Studio Device Emulator GUI toggle (Studio MCP limitation) & Figma Starter MCP call limit (real-device phone testing not performed)
 ```
+
+---
+
+## 11. Stud UI Hotfix — `ClaimRetentionReward` Table Payload Fix & Full Claim Verification
+- **Backup Created:** `ServerStorage.Phase8_PreClaimFix_Backup` (**18 total backups** preserved).
+- **Exact Fix (`StarterPlayerScripts/StudHUDController.luau`):** Fixed all 3 `ClaimRetentionReward:FireServer` calls to send `{ Kind = "Quest"|"Achievement"|"Daily", Id = ... }` matching `ServerScriptService.GameServer`.
+
+```text
+[PASS] LIVE Client->Server Daily Quest Claim ({Kind="Quest", Id="D_Strength100"}): Cash 630->880 (+250), Wins 12->14 (+2), TW 12->14, UI: CLAIM! -> CLAIMED, Banner="QUEST CLAIMED!"
+[PASS] LIVE Repeated Daily Quest Reject: Cash=880 Wins=14 | Toast="Quest already claimed!"
+[PASS] LIVE Incomplete Weekly Quest Reject (W_Train150): Cash=880 | Toast="Quest not completed yet!"
+[PASS] LIVE Locked Achievement Reject (A_Str1K): Cash=880 | Toast="Achievement not unlocked yet!"
+[PASS] LIVE Repeated Achievement Reject (A_Str50): Cash=880 | Toast="Achievement already claimed!"
+[PASS] LIVE Same-Day Spoofed Daily Reject ({Kind="Daily", Id=7}): Cash=880 | Toast="Already claimed today! Come back tomorrow."
+[PASS] ISO Weekly Quest Claim (W_Train150): Cash=2500 (exp 2500), Wins=15 TW=15 (exp 15), RepeatBlocked=true
+[PASS] ISO Unlocked Achievement Claim (A_Str50) + Rebirth Permanence: AwardCash=+100, SurvivedRebirth=true, Rebirths=1
+[PASS] ISO Eligible Daily Claim + Anti-Spoof (Client Day 7 -> Server Day 1): Cash=+150, SameDay2ndBlocked=true
+[PASS] UI Regression: Duplicates=0, Direct Menu Switch Restore (HUD=true, Blur=0.0), PunchContract=true, All 6 Menus Fit across Desktop/Tablet/Landscape/Portrait (6/6 each), ScrollLists AutoCanvasY=true, 0 game script errors/warnings
+[BLOCKED] Native Roblox Studio Device Emulator & Real-Device Phone Testing
+```
