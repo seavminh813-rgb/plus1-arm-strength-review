@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">+1 Arm Strength — Phase 7 Volcanic Foundry Visual Reference</title>
+<desc id="desc">A stylized voxel-stud Roblox environment concept board showing a volcanic foundry, training plaza, three training stations, five breakable wall bays, four hero asset silhouettes, and a basalt, slate, iron, and molten palette. Layout is illustrative and not to scale.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101922"/><stop offset="1" stop-color="#202b34"/></linearGradient>
+  <linearGradient id="lava" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd16b"/><stop offset=".45" stop-color="#ff7a28"/><stop offset="1" stop-color="#d83d17"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#82909a"/><stop offset="1" stop-color="#394650"/></linearGradient>
+  <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56636d"/><stop offset="1" stop-color="#303c46"/></linearGradient>
+  <pattern id="studs" width="24" height="24" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="18" height="18" rx="3" fill="#ffffff" opacity=".055"/><path d="M4 5h14" stroke="#ffffff" opacity=".07" stroke-width="1"/></pattern>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <style>
+    .h{font:700 34px Arial,sans-serif;fill:#f3f5f6;letter-spacing:1.2px}
+    .sub{font:400 16px Arial,sans-serif;fill:#aab7c0}
+    .section{font:700 18px Arial,sans-serif;fill:#e8edf0;letter-spacing:1px}
+    .label{font:700 13px Arial,sans-serif;fill:#f2f4f5;letter-spacing:.7px}
+    .small{font:400 12px Arial,sans-serif;fill:#b7c2c9}
+    .tiny{font:400 10px Arial,sans-serif;fill:#99a8b2}
+    .tag{font:700 11px Arial,sans-serif;fill:#151d24;letter-spacing:.7px}
+    .line{stroke:#6b7c87;stroke-width:1.5;fill:none}
+  </style>
+</defs>
+<rect width="1600" height="1100" fill="url(#bg)"/>
+<rect x="28" y="28" width="1544" height="1044" rx="20" fill="none" stroke="#53636e" stroke-width="2"/>
+<text x="64" y="86" class="h">+1 ARM STRENGTH / WORLD 02</text>
+<text x="64" y="118" class="sub">VOLCANIC FOUNDRY — VISUAL DIRECTION BOARD · SUBTLE VOXEL / STUD-BRICK FORM LANGUAGE</text>
+<rect x="1274" y="56" width="250" height="38" rx="19" fill="#f4a64d"/><text x="1399" y="80" text-anchor="middle" class="tag">REFERENCE A / ENVIRONMENT</text>
+
+<!-- Main environment panel -->
+<rect x="56" y="154" width="1000" height="660" rx="16" fill="#1a252e" stroke="#566671"/>
+<text x="84" y="190" class="section">01 / FOUNDRY ENVIRONMENT MOOD + PLAY SPACE</text>
+<text x="84" y="214" class="small">Illustrative composition only — follow the approved Phase 7 coordinate specification for actual placement.</text>
+
+<!-- backdrop cliff wall -->
+<path d="M92 520 L92 340 L150 340 L150 310 L216 310 L216 282 L294 282 L294 313 L350 313 L350 275 L425 275 L425 300 L490 300 L490 270 L555 270 L555 298 L620 298 L620 260 L700 260 L700 292 L765 292 L765 270 L830 270 L830 314 L892 314 L892 290 L965 290 L965 520Z" fill="#26333e"/>
+<path d="M92 520 L92 340 L150 340 L150 310 L216 310 L216 282 L294 282 L294 313 L350 313 L350 275 L425 275 L425 300 L490 300 L490 270 L555 270 L555 298 L620 298 L620 260 L700 260 L700 292 L765 292 L765 270 L830 270 L830 314 L892 314 L892 290 L965 290 L965 520Z" fill="url(#studs)"/>
+<g fill="#364550" stroke="#52616b" stroke-width="2">
+ <rect x="102" y="350" width="48" height="34"/><rect x="152" y="322" width="64" height="54"/><rect x="220" y="294" width="70" height="62"/>
+ <rect x="297" y="326" width="54" height="48"/><rect x="356" y="287" width="68" height="60"/><rect x="429" y="309" width="60" height="52"/>
+ <rect x="493" y="282" width="61" height="60"/><rect x="558" y="310" width="59" height="46"/><rect x="624" y="272" width="74" height="72"/>
+ <rect x="702" y="305" width="62" height="51"/><rect x="768" y="283" width="60" height="67"/><rect x="833" y="325" width="55" height="48"/>
+ <rect x="892" y="306" width="65" height="61"/>
+</g>
+<!-- lava falls -->
+<path d="M260 313 L260 487 L286 487 L286 330Z" fill="url(#lava)" filter="url(#glow)"/>
+<path d="M660 300 L660 463 L681 463 L681 314Z" fill="url(#lava)" filter="url(#glow)"/>
+<path d="M895 330 L895 477 L919 477 L919 335Z" fill="url(#lava)" filter="url(#glow)"/>
+<!-- main platform -->
+<path d="M118 520 L520 402 L974 520 L570 684Z" fill="#414e58" stroke="#83909a" stroke-width="2"/>
+<path d="M118 520 L520 402 L974 520 L570 684Z" fill="url(#studs)"/>
+<path d="M118 520 L570 684 L570 715 L118 552Z" fill="#26323b"/>
+<path d="M570 684 L974 520 L974 552 L570 715Z" fill="#202a32"/>
+<!-- paving grid -->
+<g stroke="#71808a" stroke-width="1" opacity=".44">
+ <path d="M180 545 L583 423 M245 570 L648 447 M310 594 L713 473 M375 619 L778 498 M440 644 L843 522 M505 669 L908 547"/>
+ <path d="M225 489 L676 640 M335 456 L786 608 M445 424 L896 576 M555 414 L945 546"/>
+</g>
+<!-- forge central building -->
+<g>
+ <path d="M405 430 L545 382 L682 430 L682 514 L545 557 L405 514Z" fill="#202b34" stroke="#83919a" stroke-width="2"/>
+ <path d="M405 430 L545 382 L682 430 L545 479Z" fill="#65727a"/>
+ <path d="M432 421 L545 382 L655 421 L545 462Z" fill="#485660"/>
+ <path d="M435 465 L545 501 L652 465 L652 511 L545 548 L435 511Z" fill="#303d47"/>
+ <path d="M485 445 L545 424 L604 445 L604 512 L545 532 L485 512Z" fill="#121c23" stroke="#f68a32" stroke-width="3"/>
+ <path d="M507 463 L545 450 L583 463 L583 509 L545 522 L507 509Z" fill="#ee6826" opacity=".65" filter="url(#glow)"/>
+ <rect x="530" y="476" width="30" height="40" fill="#271e1a" stroke="#ffb04a" stroke-width="2"/>
+ <rect x="462" y="438" width="14" height="24" fill="#f3a044"/><rect x="613" y="438" width="14" height="24" fill="#f3a044"/>
+ <path d="M475 390 L475 349 L500 349 L500 381 M590 382 L590 344 L615 344 L615 393" stroke="#8c9aa2" stroke-width="12" fill="none"/>
+ <path d="M479 350 L479 322 L495 322 L495 350 M594 344 L594 315 L610 315 L610 344" fill="#e87a2d"/>
+</g>
+<!-- training pads 3 -->
+<g>
+ <g transform="translate(210 522)"><path d="M0 0 L70 -20 L120 0 L48 24Z" fill="#273640" stroke="#84919a"/><path d="M12 -2 L69 -17 L108 -1 L49 17Z" fill="#53616a"/><rect x="53" y="-63" width="14" height="54" rx="4" fill="#c7d0d5"/><circle cx="60" cy="-68" r="13" fill="#e9eef0"/><rect x="39" y="-26" width="42" height="10" rx="5" fill="#e69b43"/></g>
+ <g transform="translate(715 523)"><path d="M0 0 L60 -22 L112 -2 L52 23Z" fill="#273640" stroke="#84919a"/><path d="M11 -2 L60 -18 L100 -2 L51 16Z" fill="#53616a"/><rect x="53" y="-65" width="13" height="55" rx="4" fill="#c7d0d5"/><circle cx="59" cy="-70" r="12" fill="#e9eef0"/><rect x="39" y="-26" width="42" height="9" rx="5" fill="#e69b43"/></g>
+ <g transform="translate(835 548)"><path d="M0 0 L60 -20 L111 0 L51 22Z" fill="#273640" stroke="#84919a"/><path d="M12 -2 L60 -17 L98 -1 L49 15Z" fill="#53616a"/><rect x="51" y="-60" width="13" height="51" rx="4" fill="#c7d0d5"/><circle cx="57" cy="-65" r="12" fill="#e9eef0"/><rect x="38" y="-24" width="39" height="9" rx="5" fill="#e69b43"/></g>
+</g>
+<!-- equipment pads -->
+<g fill="#2c3943" stroke="#efa14c" stroke-width="2">
+ <path d="M312 559 L368 540 L410 558 L354 578Z"/><path d="M650 590 L706 570 L747 588 L691 608Z"/><path d="M474 610 L526 591 L568 609 L516 628Z"/>
+</g>
+<g fill="#7e8b94">
+ <rect x="339" y="522" width="8" height="30"/><rect x="381" y="507" width="8" height="37"/><rect x="350" y="519" width="32" height="8" rx="3"/>
+ <rect x="678" y="536" width="9" height="40"/><rect x="724" y="520" width="9" height="52"/><rect x="686" y="536" width="45" height="8" rx="3"/>
+ <rect x="494" y="559" width="8" height="36"/><rect x="540" y="542" width="8" height="50"/><rect x="501" y="556" width="46" height="8" rx="3"/>
+</g>
+<!-- five wall bays -->
+<g>
+ <g fill="#303b44" stroke="#aab5bc" stroke-width="1.5">
+  <rect x="115" y="599" width="58" height="28"/><rect x="180" y="622" width="58" height="28"/><rect x="245" y="645" width="58" height="28"/><rect x="310" y="663" width="58" height="28"/><rect x="375" y="679" width="58" height="28"/>
+ </g>
+ <g fill="url(#studs)"><rect x="115" y="599" width="58" height="28"/><rect x="180" y="622" width="58" height="28"/><rect x="245" y="645" width="58" height="28"/><rect x="310" y="663" width="58" height="28"/><rect x="375" y="679" width="58" height="28"/></g>
+ <g class="tiny" text-anchor="middle"><text x="144" y="617">W1</text><text x="209" y="640">W2</text><text x="274" y="663">W3</text><text x="339" y="681">W4</text><text x="404" y="697">W5</text></g>
+</g>
+<!-- labels on left environment -->
+<g>
+ <rect x="102" y="232" width="150" height="25" rx="12" fill="#f4a64d"/><text x="177" y="249" text-anchor="middle" class="tag">STEPPED BASALT CLIFFS</text>
+ <path d="M177 257 L177 289" stroke="#f4a64d" stroke-width="2"/>
+ <rect x="726" y="220" width="155" height="25" rx="12" fill="#f4a64d"/><text x="803" y="237" text-anchor="middle" class="tag">MAIN FOUNDRY LANDMARK</text>
+ <path d="M803 245 L646 355" stroke="#f4a64d" stroke-width="2"/>
+ <rect x="103" y="744" width="170" height="25" rx="12" fill="#f4a64d"/><text x="188" y="761" text-anchor="middle" class="tag">5 WALL DESTRUCTION BAYS</text>
+ <path d="M273 756 L360 686" stroke="#f4a64d" stroke-width="2"/>
+ <rect x="675" y="744" width="220" height="25" rx="12" fill="#f4a64d"/><text x="785" y="761" text-anchor="middle" class="tag">3 TRAINING + 3 EQUIPMENT PADS</text>
+ <path d="M785 744 L735 626" stroke="#f4a64d" stroke-width="2"/>
+</g>
+
+<!-- Right hero asset panel -->
+<rect x="1080" y="154" width="464" height="660" rx="16" fill="#1a252e" stroke="#566671"/>
+<text x="1108" y="190" class="section">02 / HERO ASSET LANGUAGE</text>
+<text x="1108" y="214" class="small">Four distinct silhouettes · functional proportions first</text>
+<!-- asset 1 anvil -->
+<g transform="translate(1120 250)">
+ <rect x="0" y="0" width="190" height="116" rx="12" fill="#25323b" stroke="#52616b"/>
+ <path d="M52 69 L62 46 L132 46 L142 69 L125 79 L122 91 L72 91 L70 79Z" fill="url(#steel)" stroke="#afbbc2" stroke-width="2"/>
+ <path d="M72 39 L51 39 L44 29 L65 25 L82 31 L129 31 L145 38 L135 46 L72 46Z" fill="#b8c4ca" stroke="#e0e6e9" stroke-width="2"/>
+ <rect x="86" y="91" width="25" height="12" fill="#9a6a3b"/><rect x="75" y="102" width="49" height="7" fill="#52616b"/>
+ <text x="12" y="17" class="tiny">A / FORGED FIST ANVIL</text>
+</g>
+<!-- asset 2 dumbbell rack -->
+<g transform="translate(1320 250)">
+ <rect x="0" y="0" width="190" height="116" rx="12" fill="#25323b" stroke="#52616b"/>
+ <path d="M42 78 L150 78 L145 91 L47 91Z" fill="#46545e" stroke="#91a0a9"/>
+ <path d="M48 78 L58 40 L66 40 L76 78 M113 78 L122 40 L130 40 L139 78" stroke="#aebbc2" stroke-width="7" fill="none"/>
+ <g fill="#4e5d67" stroke="#aab6bd" stroke-width="2"><rect x="41" y="31" width="28" height="10" rx="4"/><rect x="56" y="28" width="16" height="16"/><rect x="119" y="31" width="28" height="10" rx="4"/><rect x="134" y="28" width="16" height="16"/></g>
+ <text x="12" y="17" class="tiny">B / DUMBBELL RACK</text>
+</g>
+<!-- asset 3 pull up -->
+<g transform="translate(1120 382)">
+ <rect x="0" y="0" width="190" height="116" rx="12" fill="#25323b" stroke="#52616b"/>
+ <path d="M55 93 L55 32 L67 32 L67 93 M123 93 L123 32 L135 32 L135 93 M55 32 L135 32" stroke="#b0bdc4" stroke-width="9" fill="none"/>
+ <rect x="48" y="91" width="95" height="10" rx="4" fill="#596871"/>
+ <rect x="57" y="27" width="77" height="9" rx="4" fill="#ed9b42"/>
+ <text x="12" y="17" class="tiny">C / MAGMA PULL-UP FRAME</text>
+</g>
+<!-- asset 4 core press -->
+<g transform="translate(1320 382)">
+ <rect x="0" y="0" width="190" height="116" rx="12" fill="#25323b" stroke="#52616b"/>
+ <path d="M53 92 L53 34 L65 34 L65 92 M126 92 L126 34 L138 34 L138 92" stroke="#aab7bf" stroke-width="8"/>
+ <path d="M62 36 L132 36 L132 49 L62 49Z" fill="#ec9640" stroke="#ffc16b" stroke-width="2"/>
+ <path d="M83 49 L83 80 L112 80 L112 49" fill="#52616b" stroke="#aab7bf" stroke-width="2"/>
+ <rect x="68" y="91" width="57" height="8" rx="4" fill="#85939b"/>
+ <text x="12" y="17" class="tiny">D / CORE PRESS MACHINE</text>
+</g>
+<rect x="1104" y="522" width="416" height="54" rx="9" fill="#25323b"/>
+<text x="1120" y="544" class="label">MODEL LANGUAGE</text>
+<text x="1120" y="563" class="small">Chunky silhouette · bevelled block transitions · restrained metal trim</text>
+<rect x="1104" y="590" width="416" height="194" rx="9" fill="#25323b"/>
+<text x="1120" y="616" class="label">BUILD / PERFORMANCE RULES</text>
+<text x="1120" y="644" class="small">• 4×4 macro module logic; 2-stud elevation steps</text>
+<text x="1120" y="670" class="small">• 1×1 square-stud surface rhythm as texture, not noise</text>
+<text x="1120" y="696" class="small">• Separate simple collision shells from visual meshes</text>
+<text x="1120" y="722" class="small">• Keep silhouettes readable at phone camera distance</text>
+<text x="1120" y="748" class="small">• Use emissive/molten accents sparingly</text>
+<text x="1120" y="770" class="tiny">Exact dimensions, pivots and placement remain governed by the Phase 7 spec.</text>
+
+<!-- bottom palette strip -->
+<rect x="56" y="838" width="1488" height="202" rx="16" fill="#1a252e" stroke="#566671"/>
+<text x="84" y="877" class="section">03 / MATERIAL PALETTE + VISUAL RULES</text>
+<g>
+ <rect x="84" y="900" width="220" height="66" rx="9" fill="#303a43"/><text x="102" y="927" class="label">BASALT</text><text x="102" y="948" class="small">Primary structure · 60%</text>
+ <rect x="320" y="900" width="220" height="66" rx="9" fill="#59656e"/><text x="338" y="927" class="label">SLATE</text><text x="338" y="948" class="small">Walkways · 30%</text>
+ <rect x="556" y="900" width="220" height="66" rx="9" fill="#9aa5aa"/><text x="574" y="927" class="tag">IRON</text><text x="574" y="948" class="small" fill="#24313a">Trim / mechanisms</text>
+ <rect x="792" y="900" width="220" height="66" rx="9" fill="url(#lava)"/><text x="810" y="927" class="tag">MOLTEN</text><text x="810" y="948" class="small" fill="#2b2119">Accent · 10%</text>
+</g>
+<g>
+ <text x="1050" y="914" class="label">KEEP</text>
+ <text x="1050" y="938" class="small">• Strong block silhouettes and clean stepped forms</text>
+ <text x="1050" y="958" class="small">• Clear play lanes, readable stations and safe edge barriers</text>
+ <text x="1050" y="978" class="small">• Voxel language as geometry and surface rhythm</text>
+ <text x="1050" y="1006" class="label" fill="#f4a64d">AVOID</text>
+ <text x="1134" y="1006" class="small">Minecraft copying · tiny noisy studs everywhere · lava blocking routes</text>
+</g>
+<text x="84" y="1010" class="tiny">ART DIRECTION REFERENCE — NOT A FINAL MAP BLUEPRINT. Follow PHASE7_VOLCANIC_FOUNDRY_SPEC.md for exact coordinates, clearances and technical requirements.</text>
+</svg>
